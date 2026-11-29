@@ -1,12 +1,8 @@
 {
   "rewrites": [
-    {
-      "source": "/auth/:path*",
-      "destination": "https://vinted-assistant-api.onrender.com/auth/:path*"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/auth/:path*", "destination": "https://vinted-assistant-api.onrender.com/auth/:path*" },
+    { "source": "/items", "destination": "https://vinted-assistant-api.onrender.com/items" },
+    { "source": "/items/:path*", "destination": "https://vinted-assistant-api.onrender.com/items/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
