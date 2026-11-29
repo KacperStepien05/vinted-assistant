@@ -6,9 +6,10 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-  proxy: {
-    "/auth": "http://localhost:3000",
+    proxy: {
+      "/auth": "http://localhost:3000",
+      "/items": "http://localhost:3000",
+    },
   },
-},
 })
 
