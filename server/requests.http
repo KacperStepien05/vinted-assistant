@@ -186,3 +186,6 @@ Content-Type: application/json
 {
   "listPrice": 1000
 }
+
+### DELETE ITEM (expect 204)
+DELETE http://localhost:3000/items/2

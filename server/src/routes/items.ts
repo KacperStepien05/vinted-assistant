@@ -7,21 +7,43 @@ import { z } from "zod";
 
 export const itemsRouter = Router()
 
+const statusQuerySchema = z.object({
+  status: z.enum(["draft", "listed", "sold"]).optional(),
+});
+
 itemsRouter.get("/", requireAuth, async (req, res) => {
-    const userId = req.session.userId
-    if (!userId) {
-        res.status(401).json({ error: "Not authenticated" });
-        return;
-    }
+  const userId = req.session.userId;
+  if (!userId) {
+    res.status(401).json({ error: "Not authenticated" });
+    return;
+  }
 
-    const userItems = await db
-    .select()
-    .from(items)
-    .where(eq(items.userId, userId))
-    .orderBy(desc(items.createdAt))
+  const result = statusQuerySchema.safeParse(req.query);
+  if (!result.success) {
+    res.status(400).json({ error: "Invalid status" });
+    return;
+  }
 
-    res.status(200).json(userItems)
-})
+  const status = result.data.status;
+
+  let userItems;
+
+  if (status) {
+    userItems = await db
+      .select()
+      .from(items)
+      .where(and(eq(items.userId, userId), eq(items.status, status)))
+      .orderBy(desc(items.createdAt));
+  } else {
+    userItems = await db
+      .select()
+      .from(items)
+      .where(eq(items.userId, userId))
+      .orderBy(desc(items.createdAt));
+  }
+
+  res.status(200).json(userItems);
+});
 
 
 const createItemSchema = z.object({
