@@ -134,3 +134,29 @@ itemsRouter.patch("/:id", requireAuth, async (req, res) => {
     res.status(200).json(item)
 
 })
+
+itemsRouter.delete("/:id", requireAuth, async (req, res) => {
+    const id = Number(req.params.id)
+    const userId = req.session.userId;
+    if(!userId) {
+        res.status(401).json({ error: "Not authenticated" });
+        return
+    }
+
+    if(!Number.isInteger(id) || id <=0) {
+        res.status(400).json({ error: "Invalid item id" })
+        return
+    }
+
+    const [item] = await db
+    .delete(items)
+    .where(and(eq(items.id, id), eq(items.userId, userId)))
+    .returning({ id: items.id })
+
+    if(!item) {
+        res.status(404).json({ error: "Item not found" })
+        return
+    }
+
+    res.status(204).end()
+})
