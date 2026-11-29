@@ -189,3 +189,6 @@ Content-Type: application/json
 
 ### DELETE ITEM (expect 204)
 DELETE http://localhost:3000/items/2
+
+### ONLY LISTED ITEMS
+GET http://localhost:3000/items?status=listed
