@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useNavigate } from "react-router"
+import { useNavigate, Link } from "react-router"
 
 type User = {
     id: number
@@ -44,7 +44,9 @@ export default function HomePage() {
             <div>
                 <p>Logged in as: {user?.email}</p>
                 <button onClick={handleLogout}>Logout</button>
+                <Link to="/inventory">My inventory</Link>
             </div>
+            
         </>
     )
 }
