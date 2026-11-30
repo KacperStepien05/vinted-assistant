@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import { Link } from "react-router";
 
 type Item = {
 	id: number;
@@ -60,13 +61,15 @@ export default function InventoryPage() {
 				{items.map((item) => (
 					<li key={item.id} className="border rounded-lg p-4 flex justify-between">
 						<div>
-							<p className="font-semibold">{item.title}</p>
+							<p className="font-semibold">
+								<Link to={`/inventory/${item.id}/edit`} className="font-semibold">{item.title}</Link>
+							</p>
 							<p className="text-sm text-gray-500">
 								{item.brand ?? "No brand"} · {item.size ?? "No size"}
 							</p>
 						</div>
 						<div className="text-right">
-							<p>{item.listPrice !== null ? `${item.listPrice / 100} zł` : "-"}</p>
+							<p>{item.listPrice !== null ? `${(item.listPrice / 100).toFixed(2)} zł` : "-"}</p>
 							<p className="text-sm">{item.status}</p>
 						</div>
 					</li>
@@ -81,6 +84,7 @@ export default function InventoryPage() {
 			<button onClick={() => setStatus("draft")}>Draft</button>
 			<button onClick={() => setStatus("listed")}>Listed</button>
 			<button onClick={() => setStatus("sold")}>Sold</button>
+			<Link to="/inventory/new">Add item</Link>
 			{content}
 		</>
 	);
