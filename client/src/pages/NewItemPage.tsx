@@ -1,24 +1,31 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
+type NewItemBody = {
+    title: string;
+    brand?: string;
+    size?: string;
+    listPrice?: number;
+    buyPrice?: number
+    description?: string;
+    condition?: string;
+    
+};
+
 export default function NewItemPage() {
 	const [title, setTitle] = useState("");
 	const [brand, setBrand] = useState("");
 	const [size, setSize] = useState("");
 	const [listPrice, setListPrice] = useState("");
+    const [buyPrice, setBuyPrice] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const navigate = useNavigate();
+    const [description, setDescription] = useState("");
+    const [condition, setCondition] = useState("");
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setError(null);
-
-        type NewItemBody = {
-            title: string;
-            brand?: string;
-            size?: string;
-            listPrice?: number;
-        };
 
 		const body: NewItemBody = { title };
 
@@ -29,9 +36,21 @@ export default function NewItemPage() {
         if(size !== "") {
             body.size = size
         } 
-        
+
         if(listPrice !== "") {
             body.listPrice = Math.round(Number(listPrice) * 100)
+        }
+
+        if(buyPrice !== "") {
+            body.buyPrice = Math.round(Number(buyPrice) * 100)
+        }
+
+        if (description !== "") {
+            body.description = description;
+        }
+
+        if (condition !== "") {
+            body.condition = condition;
         }
 
 
@@ -85,6 +104,27 @@ export default function NewItemPage() {
                 value={listPrice}
                 onChange={(e) => setListPrice(e.target.value)}
             />
+            <input
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="Buy price (zł)"
+                value={buyPrice}
+                onChange={(e) => setBuyPrice(e.target.value)}
+            />
+            <textarea
+                placeholder="Description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+            />
+            <select value={condition} onChange={(e) => setCondition(e.target.value)}>
+                <option value="">Select condition</option>
+                <option value="new_with_tags">New with tags</option>
+                <option value="new_without_tags">New without tags</option>
+                <option value="very_good">Very good</option>
+                <option value="good">Good</option>
+                <option value="satisfactory">Satisfactory</option>
+            </select>
 			{error && <p>{error}</p>}
 			<button type="submit">Save</button>
 		</form>

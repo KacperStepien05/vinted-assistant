@@ -1,71 +1,92 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 
+type EditItemBody = {
+	title: string;
+	brand?: string;
+	size?: string;
+	description?: string;
+	condition?: string;
+	buyPrice?: number;
+	listPrice?: number;
+	status?: string;
+};
+
 export default function EditItemPage() {
 	const [title, setTitle] = useState("");
 	const [brand, setBrand] = useState("");
 	const [size, setSize] = useState("");
+	const [description, setDescription] = useState("");
+	const [condition, setCondition] = useState("");
+	const [buyPrice, setBuyPrice] = useState("");
 	const [listPrice, setListPrice] = useState("");
 	const [status, setStatus] = useState("draft");
+	const [initialStatus, setInitialStatus] = useState("draft");
 	const [error, setError] = useState<string | null>(null);
 	const navigate = useNavigate();
 	const { id } = useParams();
-        
-	type EditItemBody = {
-        title: string;
-        brand?: string;
-        size?: string;
-        listPrice?: number;
-		status: string;
-    };
 
 	useEffect(() => {
 		const loadItem = async () => {
-			const response = await fetch(`/items/${id}`);
-			if(response.status === 401) {
-				navigate("/login")
-				return
-			}
-			if(!response.ok) {
-				setError("Item not found")
-				return
-			}
+			try {
+				const response = await fetch(`/items/${id}`);
+				if (response.status === 401) {
+					navigate("/login");
+					return;
+				}
+				if (!response.ok) {
+					setError("Item not found");
+					return;
+				}
 
-			const data = await response.json();
-			setTitle(data.title);
-			setBrand(data.brand ?? "");
-			setSize(data.size ?? "");
-			setStatus(data.status);
-			if (data.listPrice !== null) {
-				setListPrice(String(data.listPrice / 100));
+				const data = await response.json();
+				setTitle(data.title);
+				setBrand(data.brand ?? "");
+				setSize(data.size ?? "");
+				setDescription(data.description ?? "");
+				setCondition(data.condition ?? "");
+				setStatus(data.status);
+				setInitialStatus(data.status);
+				if (data.buyPrice !== null) {
+					setBuyPrice(String(data.buyPrice / 100));
+				}
+				if (data.listPrice !== null) {
+					setListPrice(String(data.listPrice / 100));
+				}
+			} catch {
+				setError("Network error");
 			}
 		};
 		loadItem();
 	}, [id, navigate]);
 
-
-	
-
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setError(null);
 
+		const body: EditItemBody = { title };
 
-
-		const body: EditItemBody = { title, status };
-
-        if(brand !== "") {
-            body.brand = brand
-        } 
-
-        if(size !== "") {
-            body.size = size
-        } 
-        
-        if(listPrice !== "") {
-            body.listPrice = Math.round(Number(listPrice) * 100)
-        }
-
+		if (brand !== "") {
+			body.brand = brand;
+		}
+		if (size !== "") {
+			body.size = size;
+		}
+		if (description !== "") {
+			body.description = description;
+		}
+		if (condition !== "") {
+			body.condition = condition;
+		}
+		if (buyPrice !== "") {
+			body.buyPrice = Math.round(Number(buyPrice) * 100);
+		}
+		if (listPrice !== "") {
+			body.listPrice = Math.round(Number(listPrice) * 100);
+		}
+		if (status !== initialStatus) {
+			body.status = status;
+		}
 
 		try {
 			const response = await fetch(`/items/${id}`, {
@@ -73,14 +94,13 @@ export default function EditItemPage() {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(body),
 			});
-            if(response.status === 401) {
-                navigate("/login")
-                return
-            }
-
+			if (response.status === 401) {
+				navigate("/login");
+				return;
+			}
 			if (!response.ok) {
 				const data = await response.json().catch(() => null);
-                setError(data?.error || "Something went wrong")
+				setError(data?.error || "Something went wrong");
 				return;
 			}
 
@@ -99,29 +119,51 @@ export default function EditItemPage() {
 				value={title}
 				onChange={(e) => setTitle(e.target.value)}
 			/>
-            <input
+			<input
 				placeholder="Brand"
 				value={brand}
 				onChange={(e) => setBrand(e.target.value)}
 			/>
-            <input
+			<input
 				placeholder="Size"
 				value={size}
 				onChange={(e) => setSize(e.target.value)}
 			/>
-            <input
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="List price (zł)"
-                value={listPrice}
-                onChange={(e) => setListPrice(e.target.value)}
-            />
+			<textarea
+				placeholder="Description"
+				value={description}
+				onChange={(e) => setDescription(e.target.value)}
+			/>
+			<select value={condition} onChange={(e) => setCondition(e.target.value)}>
+				<option value="">Select condition</option>
+				<option value="new_with_tags">New with tags</option>
+				<option value="new_without_tags">New without tags</option>
+				<option value="very_good">Very good</option>
+				<option value="good">Good</option>
+				<option value="satisfactory">Satisfactory</option>
+			</select>
+			<input
+				type="number"
+				step="0.01"
+				min="0"
+				placeholder="Buy price (zł)"
+				value={buyPrice}
+				onChange={(e) => setBuyPrice(e.target.value)}
+			/>
+			<input
+				type="number"
+				step="0.01"
+				min="0"
+				placeholder="List price (zł)"
+				value={listPrice}
+				onChange={(e) => setListPrice(e.target.value)}
+			/>
 			<select value={status} onChange={(e) => setStatus(e.target.value)}>
 				<option value="draft">Draft</option>
 				<option value="listed">Listed</option>
 				<option value="sold">Sold</option>
 			</select>
+
 			{error && <p>{error}</p>}
 			<button type="submit">Save</button>
 		</form>
