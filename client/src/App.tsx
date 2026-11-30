@@ -4,6 +4,7 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import InventoryPage from "./pages/InventoryPage";
 import NewItemPage from "./pages/NewItemPage";
+import EditItemPage from "./pages/EditItemPage";
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/inventory" element={<InventoryPage />} />
       <Route path="/inventory/new" element={<NewItemPage />} />
+      <Route path="/inventory/:id/edit" element={<EditItemPage />} />
     </Routes>
   );
 }

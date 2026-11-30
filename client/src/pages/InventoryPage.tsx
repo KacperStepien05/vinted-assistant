@@ -61,7 +61,9 @@ export default function InventoryPage() {
 				{items.map((item) => (
 					<li key={item.id} className="border rounded-lg p-4 flex justify-between">
 						<div>
-							<p className="font-semibold">{item.title}</p>
+							<p className="font-semibold">
+								<Link to={`/inventory/${item.id}/edit`} className="font-semibold">{item.title}</Link>
+							</p>
 							<p className="text-sm text-gray-500">
 								{item.brand ?? "No brand"} · {item.size ?? "No size"}
 							</p>
