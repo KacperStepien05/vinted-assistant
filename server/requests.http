@@ -192,3 +192,14 @@ DELETE http://localhost:3000/items/2
 
 ### ONLY LISTED ITEMS
 GET http://localhost:3000/items?status=listed
+
+### AI analyze - upload photo
+POST http://localhost:3000/ai/analyze
+Content-Type: multipart/form-data; boundary=MyBoundary
+
+--MyBoundary
+Content-Disposition: form-data; name="photo"; filename="shoe.jpg"
+Content-Type: image/jpeg
+
+< C:\Users\Hikir\Desktop\vinted-assistant\server\test-images\but.webp
+--MyBoundary--
