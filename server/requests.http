@@ -201,5 +201,5 @@ Content-Type: multipart/form-data; boundary=MyBoundary
 Content-Disposition: form-data; name="photo"; filename="shoe.jpg"
 Content-Type: image/jpeg
 
-< ./test-images/shoe.jpg
+< C:\Users\Hikir\Desktop\vinted-assistant\server\test-images\but.webp
 --MyBoundary--

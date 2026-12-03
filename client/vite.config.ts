@@ -9,6 +9,7 @@ export default defineConfig({
     proxy: {
       "/auth": "http://localhost:3000",
       "/items": "http://localhost:3000",
+      "/ai": "http://localhost:3000",
     },
   },
 })
