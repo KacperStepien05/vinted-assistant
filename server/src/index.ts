@@ -5,6 +5,8 @@ import { authRouter } from "./routes/auth.js";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import { itemsRouter } from "./routes/items.js"
+import multer from "multer";
+import { aiRouter } from "./routes/ai.js";
 
 const app = express()
 app.set("trust proxy", 1);
@@ -37,6 +39,8 @@ app.use(
 app.use(express.json())
 app.use("/auth", authRouter)
 app.use("/items", itemsRouter);
+app.use("/ai", aiRouter)
+
 
 const PORT = Number(process.env.PORT ?? 3000)
 
@@ -50,6 +54,17 @@ app.get("/health", async (_req, res) => {
     }
 })
 
+app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+	if (err instanceof multer.MulterError) {
+		if (err.code === "LIMIT_FILE_SIZE") {
+			res.status(400).json({ error: "Photo must be under 5 MB" });
+			return;
+		}
+		res.status(400).json({ error: "Invalid upload" });
+		return;
+	}
+	next(err);
+});
 
 app.listen(PORT, (err) => {
     if(err) {
