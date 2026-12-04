@@ -22,6 +22,9 @@ export default function NewItemPage() {
 	const navigate = useNavigate();
     const [description, setDescription] = useState("");
     const [condition, setCondition] = useState("");
+    const [photo, setPhoto] = useState<File | null>(null);
+    const [preview, setPreview] = useState<string | null>(null);
+    const [analyzing, setAnalyzing] = useState(false);
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -77,9 +80,64 @@ export default function NewItemPage() {
 		}
 	};
 
+    const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) {
+            return;
+        }
+        setPhoto(file);
+        setPreview(URL.createObjectURL(file));
+    };
+
+    const handleAnalyze = async () => {
+        if (!photo) {
+            return;
+        }
+        setAnalyzing(true);
+        setError(null);
+
+        try {
+            const formData = new FormData();
+            formData.append("photo", photo);
+
+            const response = await fetch("/ai/analyze", {
+                method: "POST",
+                body: formData,
+            });
+
+            if (response.status === 401) {
+                navigate("/login");
+                return;
+            }
+
+            const data = await response.json().catch(() => null);
+            if (!response.ok) {
+                setError(data?.error || "Could not analyze photo");
+                return;
+            }
+
+            setTitle(data.title)
+            setBrand(data.brand ?? "")
+            setCondition(data.condition)
+            setDescription(data.description)
+            setListPrice(String(data.suggestedPrice / 100))
+            
+        } catch {
+            setError("Network error");
+        } finally {
+            setAnalyzing(false);
+        }
+    };
+
 	return (
 		<form onSubmit={handleSubmit}>
 			<h1>Add item</h1>
+
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} />
+            {preview && <img src={preview} alt="Preview" className="w-48 rounded-lg" />}
+            <button type="button" onClick={handleAnalyze} disabled={!photo || analyzing}>
+                {analyzing ? "Analyzing..." : "Analyze with AI"}
+            </button>
 
 			<input
 				placeholder="Title"
