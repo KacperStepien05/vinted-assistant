@@ -25,6 +25,7 @@ export default function EditItemPage() {
 	const [error, setError] = useState<string | null>(null);
 	const navigate = useNavigate();
 	const { id } = useParams();
+	const [copied, setCopied] = useState<string | null>(null);
 
 	useEffect(() => {
 		const loadItem = async () => {
@@ -110,6 +111,16 @@ export default function EditItemPage() {
 		}
 	};
 
+	const handleCopy = async (text: string, label: string) => {
+		try {
+			await navigator.clipboard.writeText(text);
+			setCopied(label);
+			setTimeout(() => setCopied(null), 2000);
+		} catch {
+			setError("Could not copy");
+		}
+	};
+
 	return (
 		<form onSubmit={handleSubmit}>
 			<h1>Edit item</h1>
@@ -119,6 +130,10 @@ export default function EditItemPage() {
 				value={title}
 				onChange={(e) => setTitle(e.target.value)}
 			/>
+			<button type="button" onClick={() => handleCopy(title, "title")}>
+				{copied === "title" ? "Copied!" : "Copy title"}
+			</button>
+
 			<input
 				placeholder="Brand"
 				value={brand}
@@ -134,6 +149,10 @@ export default function EditItemPage() {
 				value={description}
 				onChange={(e) => setDescription(e.target.value)}
 			/>
+			<button type="button" onClick={() => handleCopy(description, "description")}>
+				{copied === "description" ? "Copied!" : "Copy description"}
+			</button>
+
 			<select value={condition} onChange={(e) => setCondition(e.target.value)}>
 				<option value="">Select condition</option>
 				<option value="new_with_tags">New with tags</option>
