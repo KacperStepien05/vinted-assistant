@@ -26,6 +26,24 @@ export default function LoginPage() {
 		}
 	}
 
+    async function handleDemo() {
+        setError(null);
+        try {
+            const response = await fetch("/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: "demo@vinted-assistant.app", password: "demo1234" }),
+            });
+            if (response.ok) {
+                navigate("/dashboard");
+                return;
+            }
+            setError("Demo account is not available");
+        } catch {
+            setError("Can't reach the server, check your connection");
+        }
+    }
+
 	return (
 		<div className="min-h-screen flex items-center justify-center p-6">
 			<div className="w-full max-w-sm">
@@ -33,6 +51,9 @@ export default function LoginPage() {
 
 				<form onSubmit={handleSubmit} className="card flex flex-col gap-4 p-6">
 					<h1 className="text-lg font-semibold">Log in</h1>
+                    <button type="button" onClick={handleDemo} className="btn w-full">
+                        Try the demo
+                    </button>
 
 					{error && <p className="text-sm text-red-600">{error}</p>}
 
