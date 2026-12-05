@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 type Item = {
 	id: number;
@@ -10,6 +9,13 @@ type Item = {
 	status: "draft" | "listed" | "sold";
 	listPrice: number | null;
 };
+
+const tabs = [
+	{ value: "", label: "All" },
+	{ value: "draft", label: "Draft" },
+	{ value: "listed", label: "Listed" },
+	{ value: "sold", label: "Sold" },
+];
 
 export default function InventoryPage() {
 	const [items, setItems] = useState<Item[]>([]);
@@ -50,28 +56,38 @@ export default function InventoryPage() {
 	let content;
 
 	if (loading) {
-		content = <p>Loading ...</p>;
+		content = <p className="text-muted">Loading ...</p>;
 	} else if (error) {
-		content = <p>{error}</p>;
+		content = <p className="text-red-600">{error}</p>;
 	} else if (items.length === 0) {
-		content = <p>No items yet</p>;
+		content = (
+			<div className="card text-center py-12">
+				<p className="text-muted mb-4">No items yet</p>
+				<Link to="/inventory/new" className="btn-primary">Add your first item</Link>
+			</div>
+		);
 	} else {
 		content = (
-			<ul>
+			<ul className="flex flex-col gap-2">
 				{items.map((item) => (
-					<li key={item.id} className="border rounded-lg p-4 flex justify-between">
-						<div>
-							<p className="font-semibold">
-								<Link to={`/inventory/${item.id}/edit`} className="font-semibold">{item.title}</Link>
-							</p>
-							<p className="text-sm text-gray-500">
-								{item.brand ?? "No brand"} · {item.size ?? "No size"}
-							</p>
-						</div>
-						<div className="text-right">
-							<p>{item.listPrice !== null ? `${(item.listPrice / 100).toFixed(2)} zł` : "-"}</p>
-							<p className="text-sm">{item.status}</p>
-						</div>
+					<li key={item.id}>
+						<Link
+							to={`/inventory/${item.id}/edit`}
+							className="card flex justify-between items-center hover:border-brand transition-colors"
+						>
+							<div>
+								<p className="font-medium">{item.title}</p>
+								<p className="text-sm text-muted">
+									{item.brand ?? "No brand"} · {item.size ?? "No size"}
+								</p>
+							</div>
+							<div className="flex items-center gap-4">
+								<p className="font-medium">
+									{item.listPrice !== null ? `${(item.listPrice / 100).toFixed(2)} zł` : "-"}
+								</p>
+								<span className={`badge-${item.status}`}>{item.status}</span>
+							</div>
+						</Link>
 					</li>
 				))}
 			</ul>
@@ -79,13 +95,26 @@ export default function InventoryPage() {
 	}
 
 	return (
-		<>
-			<button onClick={() => setStatus("")}>All</button>
-			<button onClick={() => setStatus("draft")}>Draft</button>
-			<button onClick={() => setStatus("listed")}>Listed</button>
-			<button onClick={() => setStatus("sold")}>Sold</button>
-			<Link to="/inventory/new">Add item</Link>
+		<div>
+			<h1 className="text-2xl font-semibold mb-4">Inventory</h1>
+
+			<div className="flex gap-1 mb-4 border-b border-line">
+				{tabs.map((tab) => (
+					<button
+						key={tab.value}
+						onClick={() => setStatus(tab.value)}
+						className={`px-4 py-2 text-sm -mb-px border-b-2 cursor-pointer ${
+							status === tab.value
+								? "border-brand text-brand font-medium"
+								: "border-transparent text-muted hover:text-ink"
+						}`}
+					>
+						{tab.label}
+					</button>
+				))}
+			</div>
+
 			{content}
-		</>
+		</div>
 	);
 }

@@ -21,13 +21,14 @@ export default function EditItemPage() {
 	const [condition, setCondition] = useState("");
 	const [buyPrice, setBuyPrice] = useState("");
 	const [listPrice, setListPrice] = useState("");
+	const [soldPrice, setSoldPrice] = useState("");
 	const [status, setStatus] = useState("draft");
 	const [initialStatus, setInitialStatus] = useState("draft");
 	const [error, setError] = useState<string | null>(null);
+	const [copied, setCopied] = useState<string | null>(null);
 	const navigate = useNavigate();
 	const { id } = useParams();
-	const [copied, setCopied] = useState<string | null>(null);
-	const [soldPrice, setSoldPrice] = useState("");
+
 	useEffect(() => {
 		const loadItem = async () => {
 			try {
@@ -49,7 +50,6 @@ export default function EditItemPage() {
 				setCondition(data.condition ?? "");
 				setStatus(data.status);
 				setInitialStatus(data.status);
-				
 				if (data.buyPrice !== null) {
 					setBuyPrice(String(data.buyPrice / 100));
 				}
@@ -96,6 +96,7 @@ export default function EditItemPage() {
 		if (soldPrice !== "") {
 			body.soldPrice = Math.round(Number(soldPrice) * 100);
 		}
+
 		try {
 			const response = await fetch(`/items/${id}`, {
 				method: "PATCH",
@@ -129,79 +130,123 @@ export default function EditItemPage() {
 	};
 
 	return (
-		<form onSubmit={handleSubmit}>
-			<h1>Edit item</h1>
+		<div className="max-w-2xl">
+			<h1 className="text-2xl font-semibold mb-4">Edit item</h1>
 
-			<input
-				placeholder="Title"
-				value={title}
-				onChange={(e) => setTitle(e.target.value)}
-			/>
-			<button type="button" onClick={() => handleCopy(title, "title")}>
-				{copied === "title" ? "Copied!" : "Copy title"}
-			</button>
+			<form onSubmit={handleSubmit} className="card flex flex-col gap-4">
+				<div>
+					<div className="flex justify-between items-center mb-1">
+						<label className="text-sm text-muted">Title</label>
+						<button
+							type="button"
+							onClick={() => handleCopy(title, "title")}
+							className="text-sm text-brand hover:underline cursor-pointer"
+						>
+							{copied === "title" ? "Copied!" : "Copy"}
+						</button>
+					</div>
+					<input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
+				</div>
 
-			<input
-				placeholder="Brand"
-				value={brand}
-				onChange={(e) => setBrand(e.target.value)}
-			/>
-			<input
-				placeholder="Size"
-				value={size}
-				onChange={(e) => setSize(e.target.value)}
-			/>
-			<textarea
-				placeholder="Description"
-				value={description}
-				onChange={(e) => setDescription(e.target.value)}
-			/>
-			<button type="button" onClick={() => handleCopy(description, "description")}>
-				{copied === "description" ? "Copied!" : "Copy description"}
-			</button>
+				<div className="grid grid-cols-2 gap-4">
+					<div>
+						<label className="label">Brand</label>
+						<input className="input" value={brand} onChange={(e) => setBrand(e.target.value)} />
+					</div>
+					<div>
+						<label className="label">Size</label>
+						<input className="input" value={size} onChange={(e) => setSize(e.target.value)} />
+					</div>
+				</div>
 
-			<select value={condition} onChange={(e) => setCondition(e.target.value)}>
-				<option value="">Select condition</option>
-				<option value="new_with_tags">New with tags</option>
-				<option value="new_without_tags">New without tags</option>
-				<option value="very_good">Very good</option>
-				<option value="good">Good</option>
-				<option value="satisfactory">Satisfactory</option>
-			</select>
-			<input
-				type="number"
-				step="0.01"
-				min="0"
-				placeholder="Buy price (zł)"
-				value={buyPrice}
-				onChange={(e) => setBuyPrice(e.target.value)}
-			/>
-			<input
-				type="number"
-				step="0.01"
-				min="0"
-				placeholder="List price (zł)"
-				value={listPrice}
-				onChange={(e) => setListPrice(e.target.value)}
-			/>
-			<select value={status} onChange={(e) => setStatus(e.target.value)}>
-				<option value="draft">Draft</option>
-				<option value="listed">Listed</option>
-				<option value="sold">Sold</option>
-			</select>
-			{status === "sold" && (
-				<input
-					type="number"
-					step="0.01"
-					min="0"
-					placeholder="Sold price (zł)"
-					value={soldPrice}
-					onChange={(e) => setSoldPrice(e.target.value)}
-				/>
-			)}
+				<div>
+					<label className="label">Condition</label>
+					<select className="input" value={condition} onChange={(e) => setCondition(e.target.value)}>
+						<option value="">Select condition</option>
+						<option value="new_with_tags">New with tags</option>
+						<option value="new_without_tags">New without tags</option>
+						<option value="very_good">Very good</option>
+						<option value="good">Good</option>
+						<option value="satisfactory">Satisfactory</option>
+					</select>
+				</div>
 
-			{error && <p>{error}</p>}
-			<button type="submit">Save</button>
-		</form>
+				<div>
+					<div className="flex justify-between items-center mb-1">
+						<label className="text-sm text-muted">Description</label>
+						<button
+							type="button"
+							onClick={() => handleCopy(description, "description")}
+							className="text-sm text-brand hover:underline cursor-pointer"
+						>
+							{copied === "description" ? "Copied!" : "Copy"}
+						</button>
+					</div>
+					<textarea
+						className="input min-h-28"
+						value={description}
+						onChange={(e) => setDescription(e.target.value)}
+					/>
+				</div>
+
+				<div className="grid grid-cols-2 gap-4">
+					<div>
+						<label className="label">Buy price (zł)</label>
+						<input
+							className="input"
+							type="number"
+							step="0.01"
+							min="0"
+							value={buyPrice}
+							onChange={(e) => setBuyPrice(e.target.value)}
+						/>
+					</div>
+					<div>
+						<label className="label">List price (zł)</label>
+						<input
+							className="input"
+							type="number"
+							step="0.01"
+							min="0"
+							value={listPrice}
+							onChange={(e) => setListPrice(e.target.value)}
+						/>
+					</div>
+				</div>
+
+				<div className="grid grid-cols-2 gap-4">
+					<div>
+						<label className="label">Status</label>
+						<select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
+							<option value="draft">Draft</option>
+							<option value="listed">Listed</option>
+							<option value="sold">Sold</option>
+						</select>
+					</div>
+					{status === "sold" && (
+						<div>
+							<label className="label">Sold price (zł)</label>
+							<input
+								className="input"
+								type="number"
+								step="0.01"
+								min="0"
+								value={soldPrice}
+								onChange={(e) => setSoldPrice(e.target.value)}
+							/>
+						</div>
+					)}
+				</div>
+
+				{error && <p className="text-sm text-red-600">{error}</p>}
+
+				<div className="flex justify-end gap-2">
+					<button type="button" onClick={() => navigate("/inventory")} className="btn">
+						Cancel
+					</button>
+					<button type="submit" className="btn-primary">Save changes</button>
+				</div>
+			</form>
+		</div>
 	);
 }

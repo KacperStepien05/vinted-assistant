@@ -2,38 +2,72 @@ import React, { useState } from "react";
 import { useNavigate, Link } from "react-router";
 
 export default function LoginPage() {
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
+	const [error, setError] = useState<string | null>(null);
+	const navigate = useNavigate();
 
-    const [email, setEmail] = useState("")
-    const [password, setPassword] = useState("")
-    const [error, setError] = useState<string | null>(null)
-    const navigate = useNavigate()
+	async function handleSubmit(e: React.FormEvent) {
+		e.preventDefault();
+		try {
+			const response = await fetch("/auth/login", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ email, password }),
+			});
+			const data = await response.json().catch(() => null);
+			if (response.ok) {
+				navigate("/dashboard");
+				return;
+			}
+			setError(data?.error ?? "Login failed");
+		} catch {
+			setError("Can't reach the server, check your connection");
+		}
+	}
 
-    async function handleSubmit(e: React.FormEvent) {
-        e.preventDefault()
-        try {
-            const response = await fetch("/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) })
-            const data = await response.json().catch(() => null)
-            if(response.ok) {
-                navigate("/")
-                return
-            }
-            setError(data?.error ?? "Login failed")
-        } catch {
-            setError("Can't reach the server, check your connection");
-        }
-    }
+	return (
+		<div className="min-h-screen flex items-center justify-center p-6">
+			<div className="w-full max-w-sm">
+				<p className="text-center text-xl font-semibold text-brand mb-6">Vinted Assistant</p>
 
+				<form onSubmit={handleSubmit} className="card flex flex-col gap-4 p-6">
+					<h1 className="text-lg font-semibold">Log in</h1>
 
-    return( 
-        <>
-            <h1 className="text-2xl font-bold">Login</h1>
-            {error && <p className="text-red-600">{error}</p>}
-            <form onSubmit={handleSubmit}>
-                <input type="email" value={email} placeholder="jhon123@mail.com" onChange={(e) => setEmail(e.target.value)} required />
-                <input type="password" value={password} placeholder="********" onChange={(e) => setPassword(e.target.value)} required/>
-                <button type="submit">Login</button>
-            </form>
-            <Link to="/register">No account? Register</Link>
-        </>
-    );
+					{error && <p className="text-sm text-red-600">{error}</p>}
+
+					<div>
+						<label className="label">Email</label>
+						<input
+							className="input"
+							type="email"
+							value={email}
+							placeholder="you@mail.com"
+							onChange={(e) => setEmail(e.target.value)}
+							required
+						/>
+					</div>
+
+					<div>
+						<label className="label">Password</label>
+						<input
+							className="input"
+							type="password"
+							value={password}
+							placeholder="********"
+							onChange={(e) => setPassword(e.target.value)}
+							required
+						/>
+					</div>
+
+					<button type="submit" className="btn-primary w-full">Log in</button>
+				</form>
+
+				<p className="text-center text-sm text-muted mt-4">
+					No account?{" "}
+					<Link to="/register" className="text-brand hover:underline">Register</Link>
+				</p>
+			</div>
+		</div>
+	);
 }
