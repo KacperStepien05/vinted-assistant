@@ -79,6 +79,43 @@ itemsRouter.post("/", requireAuth, async (req, res) => {
   res.status(201).json(item);
 });
 
+
+itemsRouter.get("/stats", requireAuth, async (req, res) => {
+	const userId = req.session.userId;
+	if (!userId) {
+		res.status(401).json({ error: "Not authenticated" });
+		return;
+	}
+
+	const userItems = await db.select().from(items).where(eq(items.userId, userId));
+
+	let draftCount = 0;
+	let listedCount = 0;
+	let soldCount = 0;
+	let revenue = 0;
+	let profit = 0;
+	let stockValue = 0;
+
+	for (const item of userItems) {
+		if (item.status === "draft") {
+			draftCount++;
+		}
+		if (item.status === "listed") {
+			listedCount++;
+			stockValue += item.listPrice ?? 0;
+		}
+		if (item.status === "sold") {
+			soldCount++;
+      revenue += item.soldPrice ?? 0
+      profit += ((item.soldPrice ?? 0) - (item.buyPrice ?? 0))
+
+		}
+	}
+
+	res.status(200).json({ draftCount, listedCount, soldCount, revenue, profit, stockValue });
+});
+
+
 itemsRouter.get("/:id", requireAuth, async (req, res) => {
   const id = Number(req.params.id);
   const userId = req.session.userId;
