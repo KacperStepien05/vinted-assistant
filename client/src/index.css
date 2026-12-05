@@ -33,16 +33,13 @@
 	.card {
 		@apply bg-white border border-line rounded-md p-4;
 	}
-	.badge {
-		@apply text-xs px-2 py-0.5 rounded-full font-medium;
-	}
 	.badge-draft {
-		@apply badge bg-page text-muted;
+		@apply text-xs px-2 py-0.5 rounded-full font-medium bg-page text-muted;
 	}
 	.badge-listed {
-		@apply badge bg-brand-light text-brand;
+		@apply text-xs px-2 py-0.5 rounded-full font-medium bg-brand-light text-brand;
 	}
 	.badge-sold {
-		@apply badge bg-green-50 text-green-700;
+		@apply text-xs px-2 py-0.5 rounded-full font-medium bg-green-50 text-green-700;
 	}
 }
