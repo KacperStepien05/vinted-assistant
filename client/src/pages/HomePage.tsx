@@ -45,6 +45,7 @@ export default function HomePage() {
                 <p>Logged in as: {user?.email}</p>
                 <button onClick={handleLogout}>Logout</button>
                 <Link to="/inventory">My inventory</Link>
+                <Link to="/dashboard">Dashboard</Link>
             </div>
             
         </>
