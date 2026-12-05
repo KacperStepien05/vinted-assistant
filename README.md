@@ -4,7 +4,7 @@ A fullstack web app for people who resell clothes on Vinted. Take a photo of an 
 
 I built it because I resell clothes myself, and writing listings and tracking profit in my head took too much time.
 
-**Live demo:** https://YOUR-VERCEL-URL.vercel.app
+**Live demo:** https://vinted-assistant-chi.vercel.app/
 Click **"Try the demo"** on the login page, or log in with:
 
 ```
