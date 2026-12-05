@@ -129,6 +129,26 @@ export default function EditItemPage() {
 		}
 	};
 
+	const handleDelete = async () => {
+		if (!window.confirm("Delete this item?")) {
+			return;
+		}
+		try {
+			const response = await fetch(`/items/${id}`, { method: "DELETE" });
+			if (response.status === 401) {
+				navigate("/login");
+				return;
+			}
+			if (!response.ok) {
+				setError("Could not delete item");
+				return;
+			}
+			navigate("/inventory");
+		} catch {
+			setError("Network error");
+		}
+	};
+
 	return (
 		<div className="max-w-2xl">
 			<h1 className="text-2xl font-semibold mb-4">Edit item</h1>
@@ -240,7 +260,10 @@ export default function EditItemPage() {
 
 				{error && <p className="text-sm text-red-600">{error}</p>}
 
-				<div className="flex justify-end gap-2">
+				<div className="flex gap-2">
+					<button type="button" onClick={handleDelete} className="btn text-red-600 mr-auto">
+						Delete
+					</button>
 					<button type="button" onClick={() => navigate("/inventory")} className="btn">
 						Cancel
 					</button>
