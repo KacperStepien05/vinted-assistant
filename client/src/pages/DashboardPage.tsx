@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 type Stats = {
 	draftCount: number;
@@ -41,49 +41,48 @@ export default function DashboardPage() {
 	}, [navigate]);
 
 	if (error) {
-		return <p>{error}</p>;
+		return <p className="text-red-600">{error}</p>;
 	}
 
 	if (!stats) {
-		return <p>Loading ...</p>;
+		return <p className="text-muted">Loading ...</p>;
 	}
 
 	return (
-		<div className="max-w-3xl mx-auto p-6">
-			<div className="flex justify-between items-center mb-6">
-				<h1 className="text-2xl font-bold">Dashboard</h1>
-				<Link to="/inventory" className="underline">Go to inventory</Link>
+		<div>
+			<h1 className="text-2xl font-semibold mb-4">Dashboard</h1>
+
+			<p className="text-sm text-muted mb-2">Items</p>
+			<div className="grid grid-cols-3 gap-3 mb-6">
+				<div className="card">
+					<p className="text-sm text-muted">Draft</p>
+					<p className="text-2xl font-semibold">{stats.draftCount}</p>
+				</div>
+				<div className="card">
+					<p className="text-sm text-muted">Listed</p>
+					<p className="text-2xl font-semibold text-brand">{stats.listedCount}</p>
+				</div>
+				<div className="card">
+					<p className="text-sm text-muted">Sold</p>
+					<p className="text-2xl font-semibold text-green-700">{stats.soldCount}</p>
+				</div>
 			</div>
 
-			<div className="grid grid-cols-3 gap-4 mb-4">
-				<div className="border rounded-lg p-4">
-					<p className="text-sm text-gray-500">Draft</p>
-					<p className="text-2xl font-bold">{stats.draftCount}</p>
+			<p className="text-sm text-muted mb-2">Money</p>
+			<div className="grid grid-cols-3 gap-3">
+				<div className="card">
+					<p className="text-sm text-muted">Revenue</p>
+					<p className="text-2xl font-semibold">{formatPrice(stats.revenue)}</p>
 				</div>
-				<div className="border rounded-lg p-4">
-					<p className="text-sm text-gray-500">Listed</p>
-					<p className="text-2xl font-bold">{stats.listedCount}</p>
-				</div>
-				<div className="border rounded-lg p-4">
-					<p className="text-sm text-gray-500">Sold</p>
-					<p className="text-2xl font-bold">{stats.soldCount}</p>
-				</div>
-			</div>
-
-			<div className="grid grid-cols-3 gap-4">
-				<div className="border rounded-lg p-4">
-					<p className="text-sm text-gray-500">Revenue</p>
-					<p className="text-2xl font-bold">{formatPrice(stats.revenue)}</p>
-				</div>
-				<div className="border rounded-lg p-4">
-					<p className="text-sm text-gray-500">Profit</p>
-					<p className={`text-2xl font-bold ${stats.profit < 0 ? "text-red-600" : "text-green-600"}`}>
+				<div className="card">
+					<p className="text-sm text-muted">Profit</p>
+					<p className={`text-2xl font-semibold ${stats.profit < 0 ? "text-red-600" : "text-green-700"}`}>
 						{formatPrice(stats.profit)}
 					</p>
 				</div>
-				<div className="border rounded-lg p-4">
-					<p className="text-sm text-gray-500">Stock value</p>
-					<p className="text-2xl font-bold">{formatPrice(stats.stockValue)}</p>
+				<div className="card">
+					<p className="text-sm text-muted">Stock value</p>
+					<p className="text-2xl font-semibold">{formatPrice(stats.stockValue)}</p>
 				</div>
 			</div>
 		</div>

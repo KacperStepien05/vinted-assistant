@@ -2,14 +2,13 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 
 type NewItemBody = {
-    title: string;
-    brand?: string;
-    size?: string;
-    listPrice?: number;
-    buyPrice?: number
-    description?: string;
-    condition?: string;
-    
+	title: string;
+	brand?: string;
+	size?: string;
+	listPrice?: number;
+	buyPrice?: number;
+	description?: string;
+	condition?: string;
 };
 
 export default function NewItemPage() {
@@ -17,14 +16,14 @@ export default function NewItemPage() {
 	const [brand, setBrand] = useState("");
 	const [size, setSize] = useState("");
 	const [listPrice, setListPrice] = useState("");
-    const [buyPrice, setBuyPrice] = useState("");
+	const [buyPrice, setBuyPrice] = useState("");
+	const [description, setDescription] = useState("");
+	const [condition, setCondition] = useState("");
 	const [error, setError] = useState<string | null>(null);
+	const [photo, setPhoto] = useState<File | null>(null);
+	const [preview, setPreview] = useState<string | null>(null);
+	const [analyzing, setAnalyzing] = useState(false);
 	const navigate = useNavigate();
-    const [description, setDescription] = useState("");
-    const [condition, setCondition] = useState("");
-    const [photo, setPhoto] = useState<File | null>(null);
-    const [preview, setPreview] = useState<string | null>(null);
-    const [analyzing, setAnalyzing] = useState(false);
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -32,30 +31,24 @@ export default function NewItemPage() {
 
 		const body: NewItemBody = { title };
 
-        if(brand !== "") {
-            body.brand = brand
-        } 
-
-        if(size !== "") {
-            body.size = size
-        } 
-
-        if(listPrice !== "") {
-            body.listPrice = Math.round(Number(listPrice) * 100)
-        }
-
-        if(buyPrice !== "") {
-            body.buyPrice = Math.round(Number(buyPrice) * 100)
-        }
-
-        if (description !== "") {
-            body.description = description;
-        }
-
-        if (condition !== "") {
-            body.condition = condition;
-        }
-
+		if (brand !== "") {
+			body.brand = brand;
+		}
+		if (size !== "") {
+			body.size = size;
+		}
+		if (listPrice !== "") {
+			body.listPrice = Math.round(Number(listPrice) * 100);
+		}
+		if (buyPrice !== "") {
+			body.buyPrice = Math.round(Number(buyPrice) * 100);
+		}
+		if (description !== "") {
+			body.description = description;
+		}
+		if (condition !== "") {
+			body.condition = condition;
+		}
 
 		try {
 			const response = await fetch("/items", {
@@ -63,14 +56,13 @@ export default function NewItemPage() {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(body),
 			});
-            if(response.status === 401) {
-                navigate("/login")
-                return
-            }
-
+			if (response.status === 401) {
+				navigate("/login");
+				return;
+			}
 			if (!response.ok) {
 				const data = await response.json().catch(() => null);
-                setError(data?.error || "Something went wrong")
+				setError(data?.error || "Something went wrong");
 				return;
 			}
 
@@ -80,111 +72,157 @@ export default function NewItemPage() {
 		}
 	};
 
-    const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) {
-            return;
-        }
-        setPhoto(file);
-        setPreview(URL.createObjectURL(file));
-    };
+	const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const file = e.target.files?.[0];
+		if (!file) {
+			return;
+		}
+		setPhoto(file);
+		setPreview(URL.createObjectURL(file));
+	};
 
-    const handleAnalyze = async () => {
-        if (!photo) {
-            return;
-        }
-        setAnalyzing(true);
-        setError(null);
+	const handleAnalyze = async () => {
+		if (!photo) {
+			return;
+		}
+		setAnalyzing(true);
+		setError(null);
 
-        try {
-            const formData = new FormData();
-            formData.append("photo", photo);
+		try {
+			const formData = new FormData();
+			formData.append("photo", photo);
 
-            const response = await fetch("/ai/analyze", {
-                method: "POST",
-                body: formData,
-            });
+			const response = await fetch("/ai/analyze", {
+				method: "POST",
+				body: formData,
+			});
 
-            if (response.status === 401) {
-                navigate("/login");
-                return;
-            }
+			if (response.status === 401) {
+				navigate("/login");
+				return;
+			}
 
-            const data = await response.json().catch(() => null);
-            if (!response.ok) {
-                setError(data?.error || "Could not analyze photo");
-                return;
-            }
+			const data = await response.json().catch(() => null);
+			if (!response.ok) {
+				setError(data?.error || "Could not analyze photo");
+				return;
+			}
 
-            setTitle(data.title)
-            setBrand(data.brand ?? "")
-            setCondition(data.condition)
-            setDescription(data.description)
-            setListPrice(String(data.suggestedPrice / 100))
-            
-        } catch {
-            setError("Network error");
-        } finally {
-            setAnalyzing(false);
-        }
-    };
+			setTitle(data.title);
+			setBrand(data.brand ?? "");
+			setCondition(data.condition);
+			setDescription(data.description);
+			setListPrice(String(data.suggestedPrice / 100));
+		} catch {
+			setError("Network error");
+		} finally {
+			setAnalyzing(false);
+		}
+	};
 
 	return (
-		<form onSubmit={handleSubmit}>
-			<h1>Add item</h1>
+		<div className="max-w-2xl">
+			<h1 className="text-2xl font-semibold mb-4">Add item</h1>
 
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} />
-            {preview && <img src={preview} alt="Preview" className="w-48 rounded-lg" />}
-            <button type="button" onClick={handleAnalyze} disabled={!photo || analyzing}>
-                {analyzing ? "Analyzing..." : "Analyze with AI"}
-            </button>
+			<div className="card mb-4 flex gap-4 items-center">
+				<label className="w-32 h-32 shrink-0 border-2 border-dashed border-line rounded-md flex items-center justify-center cursor-pointer overflow-hidden hover:border-brand">
+					{preview ? (
+						<img src={preview} alt="Preview" className="w-full h-full object-cover" />
+					) : (
+						<span className="text-sm text-muted text-center px-2">+ Add photo</span>
+					)}
+					<input
+						type="file"
+						accept="image/jpeg,image/png,image/webp"
+						onChange={handlePhotoChange}
+						className="hidden"
+					/>
+				</label>
+				<div>
+					<p className="font-medium mb-1">Fill the form with AI</p>
+					<p className="text-sm text-muted mb-3">
+						Add a photo and get a title, description and price suggestion.
+					</p>
+					<button
+						type="button"
+						onClick={handleAnalyze}
+						disabled={!photo || analyzing}
+						className="btn-primary"
+					>
+						{analyzing ? "Analyzing..." : "Analyze with AI"}
+					</button>
+				</div>
+			</div>
 
-			<input
-				placeholder="Title"
-				value={title}
-				onChange={(e) => setTitle(e.target.value)}
-			/>
-            <input
-				placeholder="Brand"
-				value={brand}
-				onChange={(e) => setBrand(e.target.value)}
-			/>
-            <input
-				placeholder="Size"
-				value={size}
-				onChange={(e) => setSize(e.target.value)}
-			/>
-            <input
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="List price (zł)"
-                value={listPrice}
-                onChange={(e) => setListPrice(e.target.value)}
-            />
-            <input
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="Buy price (zł)"
-                value={buyPrice}
-                onChange={(e) => setBuyPrice(e.target.value)}
-            />
-            <textarea
-                placeholder="Description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-            />
-            <select value={condition} onChange={(e) => setCondition(e.target.value)}>
-                <option value="">Select condition</option>
-                <option value="new_with_tags">New with tags</option>
-                <option value="new_without_tags">New without tags</option>
-                <option value="very_good">Very good</option>
-                <option value="good">Good</option>
-                <option value="satisfactory">Satisfactory</option>
-            </select>
-			{error && <p>{error}</p>}
-			<button type="submit">Save</button>
-		</form>
+			<form onSubmit={handleSubmit} className="card flex flex-col gap-4">
+				<div>
+					<label className="label">Title</label>
+					<input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
+				</div>
+
+				<div className="grid grid-cols-2 gap-4">
+					<div>
+						<label className="label">Brand</label>
+						<input className="input" value={brand} onChange={(e) => setBrand(e.target.value)} />
+					</div>
+					<div>
+						<label className="label">Size</label>
+						<input className="input" value={size} onChange={(e) => setSize(e.target.value)} />
+					</div>
+				</div>
+
+				<div>
+					<label className="label">Condition</label>
+					<select className="input" value={condition} onChange={(e) => setCondition(e.target.value)}>
+						<option value="">Select condition</option>
+						<option value="new_with_tags">New with tags</option>
+						<option value="new_without_tags">New without tags</option>
+						<option value="very_good">Very good</option>
+						<option value="good">Good</option>
+						<option value="satisfactory">Satisfactory</option>
+					</select>
+				</div>
+
+				<div>
+					<label className="label">Description</label>
+					<textarea
+						className="input min-h-28"
+						value={description}
+						onChange={(e) => setDescription(e.target.value)}
+					/>
+				</div>
+
+				<div className="grid grid-cols-2 gap-4">
+					<div>
+						<label className="label">Buy price (zł)</label>
+						<input
+							className="input"
+							type="number"
+							step="0.01"
+							min="0"
+							value={buyPrice}
+							onChange={(e) => setBuyPrice(e.target.value)}
+						/>
+					</div>
+					<div>
+						<label className="label">List price (zł)</label>
+						<input
+							className="input"
+							type="number"
+							step="0.01"
+							min="0"
+							value={listPrice}
+							onChange={(e) => setListPrice(e.target.value)}
+						/>
+					</div>
+				</div>
+
+				{error && <p className="text-sm text-red-600">{error}</p>}
+
+				<div className="flex justify-end">
+					<button type="submit" className="btn-primary">Save item</button>
+				</div>
+			</form>
+		</div>
 	);
 }
