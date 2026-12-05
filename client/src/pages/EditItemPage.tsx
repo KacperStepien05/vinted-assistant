@@ -10,6 +10,7 @@ type EditItemBody = {
 	buyPrice?: number;
 	listPrice?: number;
 	status?: string;
+	soldPrice?: number;
 };
 
 export default function EditItemPage() {
@@ -26,7 +27,7 @@ export default function EditItemPage() {
 	const navigate = useNavigate();
 	const { id } = useParams();
 	const [copied, setCopied] = useState<string | null>(null);
-
+	const [soldPrice, setSoldPrice] = useState("");
 	useEffect(() => {
 		const loadItem = async () => {
 			try {
@@ -48,11 +49,15 @@ export default function EditItemPage() {
 				setCondition(data.condition ?? "");
 				setStatus(data.status);
 				setInitialStatus(data.status);
+				
 				if (data.buyPrice !== null) {
 					setBuyPrice(String(data.buyPrice / 100));
 				}
 				if (data.listPrice !== null) {
 					setListPrice(String(data.listPrice / 100));
+				}
+				if (data.soldPrice !== null) {
+					setSoldPrice(String(data.soldPrice / 100));
 				}
 			} catch {
 				setError("Network error");
@@ -88,7 +93,9 @@ export default function EditItemPage() {
 		if (status !== initialStatus) {
 			body.status = status;
 		}
-
+		if (soldPrice !== "") {
+			body.soldPrice = Math.round(Number(soldPrice) * 100);
+		}
 		try {
 			const response = await fetch(`/items/${id}`, {
 				method: "PATCH",
@@ -182,6 +189,16 @@ export default function EditItemPage() {
 				<option value="listed">Listed</option>
 				<option value="sold">Sold</option>
 			</select>
+			{status === "sold" && (
+				<input
+					type="number"
+					step="0.01"
+					min="0"
+					placeholder="Sold price (zł)"
+					value={soldPrice}
+					onChange={(e) => setSoldPrice(e.target.value)}
+				/>
+			)}
 
 			{error && <p>{error}</p>}
 			<button type="submit">Save</button>
