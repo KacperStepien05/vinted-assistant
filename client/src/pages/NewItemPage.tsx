@@ -23,10 +23,12 @@ export default function NewItemPage() {
 	const [photo, setPhoto] = useState<File | null>(null);
 	const [preview, setPreview] = useState<string | null>(null);
 	const [analyzing, setAnalyzing] = useState(false);
+	const [saving, setSaving] = useState(false);
 	const navigate = useNavigate();
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
+		setSaving(true)
 		setError(null);
 
 		const body: NewItemBody = { title };
@@ -69,6 +71,8 @@ export default function NewItemPage() {
 			navigate("/inventory");
 		} catch {
 			setError("Network error");
+		} finally {
+			setSaving(false)
 		}
 	};
 
@@ -220,7 +224,9 @@ export default function NewItemPage() {
 				{error && <p className="text-sm text-red-600">{error}</p>}
 
 				<div className="flex justify-end">
-					<button type="submit" className="btn-primary">Save item</button>
+					<button type="submit" className="btn-primary" disabled={saving}>
+						{saving ? "Saving..." : "Save item"}
+					</button>
 				</div>
 			</form>
 		</div>
