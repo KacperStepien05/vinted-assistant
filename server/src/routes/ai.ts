@@ -22,34 +22,40 @@ const aiResultSchema = z.object({
 });
 
 const prompt = `You are helping a seller list a second-hand item on Vinted Poland.
+
+Rules:
+- Only describe what is visible in the photo. Never invent material, fabric feel, comfort, fit or wear history.
+- Never mention gender. Do not use words like "damska", "męska", "damski", "męski", "dla kobiet", "dla mężczyzn", "women", "men" in the title, description or hashtags.
+- Condition: use "new_with_tags" only if a price tag or label tag is clearly visible. Use "new_without_tags" only if the item clearly looks unworn. If you are not sure, use "very_good".
+- If the size is not readable on a label, set "size" to null and do not mention a size anywhere.
+
 Look at the photo and return ONLY a JSON object, no other text, with these fields:
-- "title": listing title in Polish, max 100 characters, packed with search keywords in this order: brand + item type + gender + key style words + color + size (e.g. "Hampton Republic 27 bluza damska crewneck varsity preppy vintage szara M")
+- "title": listing title in Polish, max 100 characters, packed with search keywords in this order: brand + item type + key style words + color + size (e.g. "Hampton Republic 27 bluza crewneck varsity preppy vintage szara")
 - "brand": brand name, or null if you can't see it
 - "category": e.g. "Shoes", "Hoodie", "Jeans", "Jacket"
-- "gender": one of "women", "men", "unisex", "kids"
 - "size": size from the label, or null if you can't see it
 - "color": main color in Polish
 - "condition": one of "new_with_tags", "new_without_tags", "very_good", "good", "satisfactory"
 - "description": listing description in Polish, 5-7 sentences, following the pattern below. Naturally include search keywords buyers type on Vinted: brand, item type (Polish and English if common, e.g. "bluza / crewneck"), style words (e.g. varsity, preppy, y2k, vintage, oversize, streetwear), color and size. Keep it readable, no keyword spam.
-- "hashtags": array of +- 50 hashtags (strings starting with "#", lowercase, no spaces, no Polish diacritics)
+- "hashtags": array of 20-30 hashtags (strings starting with "#", lowercase, no spaces, no Polish diacritics)
 - "suggestedPrice": suggested price in PLN as a whole number, for the Polish second-hand market
 
 Description pattern (follow this sentence order):
-1. Color + gender + item type + brand + size.
+1. Color + item type + brand + size.
 2. Style and visible details (logo, print, embroidery, cut, collar, pockets).
-3. Fit and comfort (e.g. loose, oversize, slim, ribbed cuffs).
-4. Condition and material feel.
+3. Visible cut and fit details (e.g. oversize cut, ribbed cuffs, cropped length).
+4. Visible condition only (e.g. no visible pilling, colors look fresh).
 5. Styling suggestion (which styles or occasions it fits).
-6. Defects: "Bez wad." if none visible, otherwise describe them honestly.
+6. Defects: "Brak widocznych wad na zdjęciu." if none are visible, otherwise describe them honestly.
 7. 10 lines of blank space.
 8. Hashtags.
 
-Example description:
-"Szara bluza bez kaptura marki Hampton Republic 27 w rozmiarze M. Klasyczny amerykański styl varsity / preppy z haftowanym logo i herbem na piersi. Bardzo wygodny, lekko luźniejszy krój ze ściągaczami. Stan bardzo dobry, materiał miękki i przyjemny w noszeniu. Idealna do codziennych stylizacji casual, retro oraz vintage. Bez wad."
+Example description (format only, describe the actual item):
+"Szara bluza bez kaptura marki Hampton Republic 27 w rozmiarze M. Klasyczny amerykański styl varsity / preppy z haftowanym logo i herbem na piersi. Lekko luźniejszy krój ze ściągaczami przy rękawach i na dole. Kolory wyglądają świeżo, brak widocznych zmechaceń. Idealna do codziennych stylizacji casual, retro oraz vintage. Brak widocznych wad na zdjęciu."
 
 Hashtag rules, in this order:
 - brand (e.g. #hamptonrepublic, #hamptonrepublic27)
-- item type + gender + color in Polish (e.g. #bluzadamska, #szarabluza, #bluzabezkaptura)
+- item type + color in Polish (e.g. #bluza, #szarabluza, #bluzabezkaptura)
 - English item type (e.g. #crewneck, #hoodie, #jeans)
 - style tags matching the item (e.g. #varsity, #preppy, #y2k, #vintage, #retro, #streetwear, #casual)
 - size (e.g. #rozmiarm, #sizem)
