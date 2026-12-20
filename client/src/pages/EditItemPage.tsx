@@ -213,7 +213,7 @@ export default function EditItemPage() {
 						</button>
 					</div>
 					<textarea
-						className="input min-h-28"
+						className="input min-h-28 field-sizing-content"
 						value={description}
 						onChange={(e) => setDescription(e.target.value)}
 					/>
