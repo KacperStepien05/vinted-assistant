@@ -25,6 +25,8 @@ export default function InventoryPage() {
 	const navigate = useNavigate();
 
 	useEffect(() => {
+		let ignore = false;
+
 		const checkItems = async () => {
 			setLoading(true);
 			setError(null);
@@ -34,6 +36,9 @@ export default function InventoryPage() {
 					url = `/items?status=${status}`;
 				}
 				const response = await fetch(url);
+				if (ignore) {
+					return;
+				}
 				if (response.status === 401) {
 					navigate("/login");
 					return;
@@ -43,14 +48,25 @@ export default function InventoryPage() {
 					return;
 				}
 				const data = await response.json();
+				if (ignore) {
+					return;
+				}
 				setItems(data);
 			} catch {
-				setError("Network error");
+				if (!ignore) {
+					setError("Network error");
+				}
 			} finally {
-				setLoading(false);
+				if (!ignore) {
+					setLoading(false);
+				}
 			}
 		};
 		checkItems();
+
+		return () => {
+			ignore = true;
+		};
 	}, [status, navigate]);
 
 	let content;
@@ -73,15 +89,15 @@ export default function InventoryPage() {
 					<li key={item.id}>
 						<Link
 							to={`/inventory/${item.id}/edit`}
-							className="card flex justify-between items-center hover:border-brand transition-colors"
+							className="card flex justify-between items-center gap-4 hover:border-brand transition-colors"
 						>
-							<div>
-								<p className="font-medium">{item.title}</p>
-								<p className="text-sm text-muted">
+							<div className="min-w-0">
+								<p className="font-medium truncate">{item.title}</p>
+								<p className="text-sm text-muted truncate">
 									{item.brand ?? "No brand"} · {item.size ?? "No size"}
 								</p>
 							</div>
-							<div className="flex items-center gap-4">
+							<div className="flex items-center gap-4 shrink-0">
 								<p className="font-medium">
 									{item.listPrice !== null ? `${(item.listPrice / 100).toFixed(2)} zł` : "-"}
 								</p>

@@ -128,7 +128,7 @@ export default function NewItemPage() {
 		<div className="max-w-2xl">
 			<h1 className="text-2xl font-semibold mb-4">Add item</h1>
 
-			<div className="card mb-4 flex gap-4 items-center">
+			<div className="card mb-4 flex flex-col sm:flex-row gap-4 items-center">
 				<label className="w-32 h-32 shrink-0 border-2 border-dashed border-line rounded-md flex items-center justify-center cursor-pointer overflow-hidden hover:border-brand">
 					{preview ? (
 						<img src={preview} alt="Preview" className="w-full h-full object-cover" />
@@ -164,7 +164,7 @@ export default function NewItemPage() {
 					<input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
 				</div>
 
-				<div className="grid grid-cols-2 gap-4">
+				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<div>
 						<label className="label">Brand</label>
 						<input className="input" value={brand} onChange={(e) => setBrand(e.target.value)} />
@@ -196,7 +196,7 @@ export default function NewItemPage() {
 					/>
 				</div>
 
-				<div className="grid grid-cols-2 gap-4">
+				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<div>
 						<label className="label">Buy price (zł)</label>
 						<input
