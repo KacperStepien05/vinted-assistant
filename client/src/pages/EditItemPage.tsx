@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 
 type EditItemBody = {
 	title: string;
@@ -26,6 +26,7 @@ export default function EditItemPage() {
 	const [initialStatus, setInitialStatus] = useState("draft");
 	const [error, setError] = useState<string | null>(null);
 	const [copied, setCopied] = useState<string | null>(null);
+	const [notFound, setNotFound] = useState(false)
 	const navigate = useNavigate();
 	const { id } = useParams();
 
@@ -38,7 +39,7 @@ export default function EditItemPage() {
 					return;
 				}
 				if (!response.ok) {
-					setError("Item not found");
+					setNotFound(true)
 					return;
 				}
 
@@ -148,6 +149,15 @@ export default function EditItemPage() {
 			setError("Network error");
 		}
 	};
+
+	if(notFound) {
+		return (
+			<div className="card text-center py-12">
+				<p className="text-muted mb-4">Item not found</p>
+				<Link to="/inventory" className="btn-primary">Back to inventory</Link>
+			</div>
+		)
+	}
 
 	return (
 		<div className="max-w-2xl">
