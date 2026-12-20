@@ -6,6 +6,7 @@ import NewItemPage from "./pages/NewItemPage";
 import EditItemPage from "./pages/EditItemPage";
 import DashboardPage from "./pages/DashboardPage";
 import Layout from "./components/Layout";
+import NotFoundPage from "./pages/NotFoundPage";
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="/inventory" element={<InventoryPage />} />
         <Route path="/inventory/new" element={<NewItemPage />} />
         <Route path="/inventory/:id/edit" element={<EditItemPage />} />
+        <Route path="*" element={<NotFoundPage/>} />
       </Route>
     </Routes>
   );
