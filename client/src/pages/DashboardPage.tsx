@@ -53,7 +53,7 @@ export default function DashboardPage() {
 			<h1 className="text-2xl font-semibold mb-4">Dashboard</h1>
 
 			<p className="text-sm text-muted mb-2">Items</p>
-			<div className="grid grid-cols-3 gap-3 mb-6">
+			<div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
 				<div className="card">
 					<p className="text-sm text-muted">Draft</p>
 					<p className="text-2xl font-semibold">{stats.draftCount}</p>
@@ -69,7 +69,7 @@ export default function DashboardPage() {
 			</div>
 
 			<p className="text-sm text-muted mb-2">Money</p>
-			<div className="grid grid-cols-3 gap-3">
+			<div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
 				<div className="card">
 					<p className="text-sm text-muted">Revenue</p>
 					<p className="text-2xl font-semibold">{formatPrice(stats.revenue)}</p>

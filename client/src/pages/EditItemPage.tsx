@@ -94,7 +94,7 @@ export default function EditItemPage() {
 		if (status !== initialStatus) {
 			body.status = status;
 		}
-		if (soldPrice !== "") {
+		if (soldPrice !== "" && status === "sold") {
 			body.soldPrice = Math.round(Number(soldPrice) * 100);
 		}
 
@@ -178,7 +178,7 @@ export default function EditItemPage() {
 					<input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
 				</div>
 
-				<div className="grid grid-cols-2 gap-4">
+				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<div>
 						<label className="label">Brand</label>
 						<input className="input" value={brand} onChange={(e) => setBrand(e.target.value)} />
@@ -213,13 +213,13 @@ export default function EditItemPage() {
 						</button>
 					</div>
 					<textarea
-						className="input min-h-28"
+						className="input min-h-28 field-sizing-content"
 						value={description}
 						onChange={(e) => setDescription(e.target.value)}
 					/>
 				</div>
 
-				<div className="grid grid-cols-2 gap-4">
+				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<div>
 						<label className="label">Buy price (zł)</label>
 						<input
@@ -244,7 +244,7 @@ export default function EditItemPage() {
 					</div>
 				</div>
 
-				<div className="grid grid-cols-2 gap-4">
+				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<div>
 						<label className="label">Status</label>
 						<select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
