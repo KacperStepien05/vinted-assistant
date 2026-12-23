@@ -5,6 +5,7 @@ import { users } from "../db/schema.js";
 import { db } from "../db/index.js";
 import { eq } from "drizzle-orm";
 import { requireAuth } from "../middleware/requireAuth.js";
+import { loginLimiter, registerLimiter } from "../middleware/rateLimits.js";
 
 export const authRouter = Router() 
 
@@ -15,7 +16,7 @@ const registerSchema = z.object({
     .max(64, "Password cannot exceed 64 characters")
 });
 
-authRouter.post("/register", async (req, res) => {
+authRouter.post("/register", registerLimiter , async (req, res) => {
     const result = registerSchema.safeParse(req.body)
 
     if(!result.success) {
@@ -61,11 +62,11 @@ const loginSchema = z.object({
 });
 
 
-authRouter.post("/login", async (req, res, next) => {
+authRouter.post("/login", loginLimiter , async (req, res, next) => {
     const result = loginSchema.safeParse(req.body)
 
     if(!result.success) {
-        res.status(400).json({ errors: z.flattenError(result.error) })
+        res.status(400).json({ error: result.error.issues[0]?.message ?? "Invalid input" })
         return
     }
 

@@ -2,6 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import { z } from "zod";
 import { requireAuth } from "../middleware/requireAuth.js";
+import { aiLimiter } from "../middleware/rateLimits.js";
 
 export const aiRouter = Router();
 
@@ -63,7 +64,7 @@ Hashtag rules, in this order:
 - hashtags cannot be repetitive
 Keywords used in the title and description must also appear in hashtags.`;
 
-aiRouter.post("/analyze", requireAuth, upload.single("photo"), async (req, res) => {
+aiRouter.post("/analyze", requireAuth, aiLimiter, upload.single("photo"), async (req, res) => {
 	if (!req.file) {
 		res.status(400).json({ error: "Photo is required" });
 		return;
