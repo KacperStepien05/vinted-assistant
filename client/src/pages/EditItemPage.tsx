@@ -27,6 +27,7 @@ export default function EditItemPage() {
 	const [error, setError] = useState<string | null>(null);
 	const [copied, setCopied] = useState<string | null>(null);
 	const [notFound, setNotFound] = useState(false)
+	const [saving, setSaving] = useState(false)
 	const navigate = useNavigate();
 	const { id } = useParams();
 
@@ -69,6 +70,7 @@ export default function EditItemPage() {
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
+		setSaving(true)
 		setError(null);
 
 		const body: EditItemBody = { title };
@@ -117,6 +119,8 @@ export default function EditItemPage() {
 			navigate("/inventory");
 		} catch {
 			setError("Network error");
+		} finally {
+			setSaving(false)
 		}
 	};
 
@@ -277,7 +281,9 @@ export default function EditItemPage() {
 					<button type="button" onClick={() => navigate("/inventory")} className="btn">
 						Cancel
 					</button>
-					<button type="submit" className="btn-primary">Save changes</button>
+					<button type="submit" className="btn-primary" disabled={saving}>
+						{saving ? "Saving..." : "Save changes"}
+					</button>
 				</div>
 			</form>
 		</div>
