@@ -81,6 +81,9 @@ export default function NewItemPage() {
 		if (!file) {
 			return;
 		}
+		if (preview) {
+			URL.revokeObjectURL(preview)
+		}
 		setPhoto(file);
 		setPreview(URL.createObjectURL(file));
 	};
