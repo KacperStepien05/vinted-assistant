@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { CATEGORY_OPTIONS } from "../categories";
 
 type NewItemBody = {
 	title: string;
@@ -9,6 +10,7 @@ type NewItemBody = {
 	buyPrice?: number;
 	description?: string;
 	condition?: string;
+	category?: string;
 };
 
 export default function NewItemPage() {
@@ -24,6 +26,7 @@ export default function NewItemPage() {
 	const [preview, setPreview] = useState<string | null>(null);
 	const [analyzing, setAnalyzing] = useState(false);
 	const [saving, setSaving] = useState(false);
+	const [category, setCategory] = useState("");
 	const navigate = useNavigate();
 
 	const handleSubmit = async (e: React.FormEvent) => {
@@ -50,6 +53,9 @@ export default function NewItemPage() {
 		}
 		if (condition !== "") {
 			body.condition = condition;
+		}
+		if (category !== "") {
+			body.category = category;
 		}
 
 		try {
@@ -120,6 +126,7 @@ export default function NewItemPage() {
 			setCondition(data.condition);
 			setDescription(data.description);
 			setListPrice(String(data.suggestedPrice / 100));
+			setCategory(data.category)
 		} catch {
 			setError("Network error");
 		} finally {
@@ -174,7 +181,16 @@ export default function NewItemPage() {
 					</div>
 					<div>
 						<label className="label">Size</label>
-						<input className="input" value={size} onChange={(e) => setSize(e.target.value)} />
+							<select className="input" value={size} onChange={(e) => setSize(e.target.value)}>
+							<option value="">Select size</option>
+							<option value="xs">XS</option>
+							<option value="s">S</option>
+							<option value="m">M</option>
+							<option value="l">L</option>
+							<option value="xl">XL</option>
+							<option value="xxl">XXL</option>
+							<option value="xxxl">XXXL</option>
+						</select>
 					</div>
 				</div>
 
@@ -187,6 +203,18 @@ export default function NewItemPage() {
 						<option value="very_good">Very good</option>
 						<option value="good">Good</option>
 						<option value="satisfactory">Satisfactory</option>
+					</select>
+				</div>
+
+				<div>
+					<label className="label">Category</label>
+					<select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
+						<option value="">Select category</option>
+						{CATEGORY_OPTIONS.map((option) => (
+							<option key={option.value} value={option.value}>
+								{option.label}
+							</option>
+						))}
 					</select>
 				</div>
 

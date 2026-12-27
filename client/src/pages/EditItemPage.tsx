@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router"; 
+import { CATEGORY_OPTIONS } from "../categories";
 
 type EditItemBody = {
 	title: string;
@@ -11,6 +12,7 @@ type EditItemBody = {
 	listPrice?: number;
 	status?: string;
 	soldPrice?: number;
+	category?: string;
 };
 
 export default function EditItemPage() {
@@ -28,6 +30,7 @@ export default function EditItemPage() {
 	const [copied, setCopied] = useState<string | null>(null);
 	const [notFound, setNotFound] = useState(false)
 	const [saving, setSaving] = useState(false)
+	const [category, setCategory] = useState("")
 	const navigate = useNavigate();
 	const { id } = useParams();
 
@@ -52,6 +55,7 @@ export default function EditItemPage() {
 				setCondition(data.condition ?? "");
 				setStatus(data.status);
 				setInitialStatus(data.status);
+				setCategory(data.category ?? "");
 				if (data.buyPrice !== null) {
 					setBuyPrice(String(data.buyPrice / 100));
 				}
@@ -98,6 +102,9 @@ export default function EditItemPage() {
 		}
 		if (soldPrice !== "" && status === "sold") {
 			body.soldPrice = Math.round(Number(soldPrice) * 100);
+		}
+		if (category !== "") {
+			body.category = category
 		}
 
 		try {
@@ -189,7 +196,16 @@ export default function EditItemPage() {
 					</div>
 					<div>
 						<label className="label">Size</label>
-						<input className="input" value={size} onChange={(e) => setSize(e.target.value)} />
+							<select className="input" value={size} onChange={(e) => setSize(e.target.value)}>
+							<option value="">Select size</option>
+							<option value="xs">XS</option>
+							<option value="s">S</option>
+							<option value="m">M</option>
+							<option value="l">L</option>
+							<option value="xl">XL</option>
+							<option value="xxl">XXL</option>
+							<option value="xxxl">XXXL</option>
+						</select>
 					</div>
 				</div>
 
@@ -202,6 +218,18 @@ export default function EditItemPage() {
 						<option value="very_good">Very good</option>
 						<option value="good">Good</option>
 						<option value="satisfactory">Satisfactory</option>
+					</select>
+				</div>
+
+				<div>
+					<label className="label">Category</label>
+					<select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
+						<option value="">Select category</option>
+						{CATEGORY_OPTIONS.map((option) => (
+							<option key={option.value} value={option.value}>
+								{option.label}
+							</option>
+						))}
 					</select>
 				</div>
 
