@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router"; 
+import { CATEGORY_OPTIONS } from "../categories";
 
 type EditItemBody = {
 	title: string;
@@ -11,6 +12,7 @@ type EditItemBody = {
 	listPrice?: number;
 	status?: string;
 	soldPrice?: number;
+	category?: string;
 };
 
 export default function EditItemPage() {
@@ -28,6 +30,7 @@ export default function EditItemPage() {
 	const [copied, setCopied] = useState<string | null>(null);
 	const [notFound, setNotFound] = useState(false)
 	const [saving, setSaving] = useState(false)
+	const [category, setCategory] = useState("")
 	const navigate = useNavigate();
 	const { id } = useParams();
 
@@ -52,6 +55,7 @@ export default function EditItemPage() {
 				setCondition(data.condition ?? "");
 				setStatus(data.status);
 				setInitialStatus(data.status);
+				setCategory(data.category ?? "");
 				if (data.buyPrice !== null) {
 					setBuyPrice(String(data.buyPrice / 100));
 				}
@@ -98,6 +102,9 @@ export default function EditItemPage() {
 		}
 		if (soldPrice !== "" && status === "sold") {
 			body.soldPrice = Math.round(Number(soldPrice) * 100);
+		}
+		if (category !== "") {
+			body.category = category
 		}
 
 		try {
@@ -189,7 +196,32 @@ export default function EditItemPage() {
 					</div>
 					<div>
 						<label className="label">Size</label>
-						<input className="input" value={size} onChange={(e) => setSize(e.target.value)} />
+						<select className="input" value={size} onChange={(e) => setSize(e.target.value)}>
+							<option value="">Select size</option>
+
+							<optgroup label="Clothing">
+								{["XS", "S", "M", "L", "XL", "XXL", "XXXL"].map((s) => (
+									<option key={s} value={s}>{s}</option>
+								))}
+							</optgroup>
+
+							<optgroup label="Shoes (EU)">
+								{[
+									"35", "35.5", "36", "36.5", "37", "37.5", "38", "38.5",
+									"39", "39.5", "40", "40.5", "41", "41.5", "42", "42.5",
+									"43", "43.5", "44", "44.5", "45", "45.5", "46", "46.5",
+									"47", "47.5", "48", "49", "50",
+								].map((s) => (
+									<option key={s} value={s}>{s}</option>
+								))}
+							</optgroup>
+
+							<optgroup label="Jeans (waist)">
+								{["W24", "W25", "W26", "W27", "W28", "W29", "W30", "W31", "W32", "W33", "W34", "W36", "W38", "W40"].map((s) => (
+									<option key={s} value={s}>{s}</option>
+								))}
+							</optgroup>
+						</select>
 					</div>
 				</div>
 
@@ -202,6 +234,18 @@ export default function EditItemPage() {
 						<option value="very_good">Very good</option>
 						<option value="good">Good</option>
 						<option value="satisfactory">Satisfactory</option>
+					</select>
+				</div>
+
+				<div>
+					<label className="label">Category</label>
+					<select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
+						<option value="">Select category</option>
+						{CATEGORY_OPTIONS.map((option) => (
+							<option key={option.value} value={option.value}>
+								{option.label}
+							</option>
+						))}
 					</select>
 				</div>
 

@@ -3,6 +3,7 @@ import multer from "multer";
 import { z } from "zod";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { aiLimiter } from "../middleware/rateLimits.js";
+import { CATEGORIES } from "../categories.js";
 
 export const aiRouter = Router();
 
@@ -16,7 +17,7 @@ const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 const aiResultSchema = z.object({
 	title: z.string().min(1),
 	brand: z.string().nullable(),
-	category: z.string(),
+	category: z.enum(CATEGORIES),
 	condition: z.enum(["new_with_tags", "new_without_tags", "very_good", "good", "satisfactory"]),
 	description: z.string(),
 	suggestedPrice: z.number().nonnegative(),
@@ -33,7 +34,7 @@ Rules:
 Look at the photo and return ONLY a JSON object, no other text, with these fields:
 - "title": listing title in Polish, max 100 characters, packed with search keywords in this order: brand + item type + key style words + color + size (e.g. "Hampton Republic 27 bluza crewneck varsity preppy vintage szara")
 - "brand": brand name, or null if you can't see it
-- "category": e.g. "Shoes", "Hoodie", "Jeans", "Jacket"
+- "category": exactly one of: ${CATEGORIES.join(", ")}. Pick the closest match. Use "other" only if nothing fits.
 - "size": size from the label, or null if you can't see it
 - "color": main color in Polish
 - "condition": one of "new_with_tags", "new_without_tags", "very_good", "good", "satisfactory"
