@@ -181,15 +181,31 @@ export default function NewItemPage() {
 					</div>
 					<div>
 						<label className="label">Size</label>
-							<select className="input" value={size} onChange={(e) => setSize(e.target.value)}>
+						<select className="input" value={size} onChange={(e) => setSize(e.target.value)}>
 							<option value="">Select size</option>
-							<option value="xs">XS</option>
-							<option value="s">S</option>
-							<option value="m">M</option>
-							<option value="l">L</option>
-							<option value="xl">XL</option>
-							<option value="xxl">XXL</option>
-							<option value="xxxl">XXXL</option>
+
+							<optgroup label="Clothing">
+								{["XS", "S", "M", "L", "XL", "XXL", "XXXL"].map((s) => (
+									<option key={s} value={s}>{s}</option>
+								))}
+							</optgroup>
+
+							<optgroup label="Shoes (EU)">
+								{[
+									"35", "35.5", "36", "36.5", "37", "37.5", "38", "38.5",
+									"39", "39.5", "40", "40.5", "41", "41.5", "42", "42.5",
+									"43", "43.5", "44", "44.5", "45", "45.5", "46", "46.5",
+									"47", "47.5", "48", "49", "50",
+								].map((s) => (
+									<option key={s} value={s}>{s}</option>
+								))}
+							</optgroup>
+
+							<optgroup label="Jeans (waist)">
+								{["W24", "W25", "W26", "W27", "W28", "W29", "W30", "W31", "W32", "W33", "W34", "W36", "W38", "W40"].map((s) => (
+									<option key={s} value={s}>{s}</option>
+								))}
+							</optgroup>
 						</select>
 					</div>
 				</div>
