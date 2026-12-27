@@ -4,6 +4,7 @@ import { db } from "../db/index.js";
 import { items } from "../db/schema.js";
 import { eq, desc, and } from "drizzle-orm";
 import { z } from "zod";
+import { CATEGORIES } from "../categories.js";
 
 export const itemsRouter = Router();
 
@@ -49,7 +50,7 @@ const createItemSchema = z.object({
   title: z.string().trim().min(1, "Title is required"),
   description: z.string().optional(),
   brand: z.string().optional(),
-  category: z.string().optional(),
+  category: z.enum(CATEGORIES).optional(),
   size: z.string().optional(),
   condition: z.string().optional(),
   buyPrice: z.number().int().nonnegative().optional(),

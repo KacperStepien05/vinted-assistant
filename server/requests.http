@@ -203,3 +203,8 @@ Content-Type: image/jpeg
 
 < C:\Users\Hikir\Desktop\vinted-assistant\server\test-images\but.webp
 --MyBoundary--
+
+POST http://localhost:3000/items
+Content-Type: application/json
+
+{ "title": "Test", "category": "banana" }
