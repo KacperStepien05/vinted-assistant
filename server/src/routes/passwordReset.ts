@@ -10,7 +10,6 @@ import { forgotPasswordLimiter } from "../middleware/rateLimits.js";
 
 export const passwordResetRouter = Router();
 
-// token -> sha256 hash (we never store the real token)
 function hashToken(token: string) {
 	return createHash("sha256").update(token).digest("hex");
 }
@@ -27,7 +26,6 @@ const resetPasswordSchema = z.object({
 		.max(64, "Password cannot exceed 64 characters"),
 });
 
-// the same answer whether the email exists or not (no user enumeration)
 const FORGOT_MESSAGE = "If an account with this email exists, we've sent a reset link.";
 
 passwordResetRouter.post("/forgot-password", forgotPasswordLimiter, async (req, res) => {
@@ -44,18 +42,15 @@ passwordResetRouter.post("/forgot-password", forgotPasswordLimiter, async (req, 
 		.from(users)
 		.where(eq(users.email, email));
 
-	// no such user -> do nothing, but answer the same way
 	if (!user) {
 		res.status(200).json({ message: FORGOT_MESSAGE });
 		return;
 	}
 
-	// only the newest link should work, so delete old tokens
 	await db.delete(passwordResetTokens).where(eq(passwordResetTokens.userId, user.id));
 
-	// random token for the link, only its hash goes to the DB
 	const token = randomBytes(32).toString("hex");
-	const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
+	const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
 
 	await db.insert(passwordResetTokens).values({
 		userId: user.id,
@@ -65,7 +60,6 @@ passwordResetRouter.post("/forgot-password", forgotPasswordLimiter, async (req, 
 
 	const link = `${process.env.APP_URL}/reset-password?token=${token}`;
 
-	// handy while developing, never log tokens in production
 	if (process.env.NODE_ENV !== "production") {
 		console.log("RESET LINK:", link);
 	}
@@ -80,7 +74,6 @@ passwordResetRouter.post("/forgot-password", forgotPasswordLimiter, async (req, 
 			text: `Reset your password: ${link}\n\nThe link expires in 30 minutes. If it wasn't you, ignore this email.`,
 		});
 	} catch (err) {
-		// log it, but answer the same way (an error would reveal the email exists)
 		console.error("Reset email failed:", err);
 	}
 
@@ -96,7 +89,6 @@ passwordResetRouter.post("/reset-password", forgotPasswordLimiter, async (req, r
 
 	const { token, password } = result.data;
 
-	// find a token with this hash that hasn't expired yet
 	const [resetToken] = await db
 		.select()
 		.from(passwordResetTokens)
@@ -114,19 +106,16 @@ passwordResetRouter.post("/reset-password", forgotPasswordLimiter, async (req, r
 
 	const passwordHash = await bcrypt.hash(password, 12);
 
-	// all 3 changes succeed together, or none of them do
 	await db.transaction(async (tx) => {
 		await tx
 			.update(users)
 			.set({ passwordHash })
 			.where(eq(users.id, resetToken.userId));
 
-		// single use: delete every reset token of this user
 		await tx
 			.delete(passwordResetTokens)
 			.where(eq(passwordResetTokens.userId, resetToken.userId));
 
-		// log out everywhere: delete all sessions of this user
 		await tx.execute(
 			sql`DELETE FROM "session" WHERE sess->>'userId' = ${String(resetToken.userId)}`,
 		);
