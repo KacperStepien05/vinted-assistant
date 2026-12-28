@@ -7,6 +7,7 @@ import connectPgSimple from "connect-pg-simple";
 import { itemsRouter } from "./routes/items.js"
 import multer from "multer";
 import { aiRouter } from "./routes/ai.js";
+import { passwordResetRouter } from "./routes/passwordReset.js";
 
 const app = express()
 app.set("trust proxy", 1);
@@ -38,6 +39,7 @@ app.use(
 
 app.use(express.json())
 app.use("/auth", authRouter)
+app.use("/auth", passwordResetRouter);
 app.use("/items", itemsRouter);
 app.use("/ai", aiRouter)
 

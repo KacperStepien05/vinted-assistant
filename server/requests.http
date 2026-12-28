@@ -201,10 +201,17 @@ Content-Type: multipart/form-data; boundary=MyBoundary
 Content-Disposition: form-data; name="photo"; filename="shoe.jpg"
 Content-Type: image/jpeg
 
-< C:\Users\Hikir\Desktop\vinted-assistant\server\test-images\but.webp
+< C:\Users\User\Desktop\vinted-assistant\server\test-images\but.webp
 --MyBoundary--
 
 POST http://localhost:3000/items
 Content-Type: application/json
 
 { "title": "Test", "category": "banana" }
+
+
+### Forgot password
+POST http://localhost:3000/auth/forgot-password
+Content-Type: application/json
+
+{ "email": "hikiro555@gmail.com" }
