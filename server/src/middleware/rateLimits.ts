@@ -18,9 +18,17 @@ export const registerLimiter = rateLimit({
 
 export const aiLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 2,
+    limit: 4,
     standardHeaders: "draft-7",
     legacyHeaders: false,
     keyGenerator: (req) => String(req.session.userId),
     message: { error: "Too many analyses, wait a minute and try again" }
+})
+
+export const forgotPasswordLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 2,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    message: { error: "Too many requests, try again in 15 minutes" }
 })

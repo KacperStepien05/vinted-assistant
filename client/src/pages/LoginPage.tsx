@@ -1,11 +1,14 @@
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router";
+import { useNavigate, Link, useSearchParams } from "react-router";
 
 export default function LoginPage() {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
+	const [searchParams] = useSearchParams();
 	const navigate = useNavigate();
+	
+	const resetDone = searchParams.get("reset") === "success";
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
@@ -54,7 +57,7 @@ export default function LoginPage() {
                     <button type="button" onClick={handleDemo} className="btn w-full">
                         Try the demo
                     </button>
-
+					{resetDone && <p className="text-sm text-green-700">Password changed. You can log in now.</p>}
 					{error && <p className="text-sm text-red-600">{error}</p>}
 
 					<div>
@@ -79,6 +82,9 @@ export default function LoginPage() {
 							onChange={(e) => setPassword(e.target.value)}
 							required
 						/>
+						<Link to="/forgot-password" className="text-sm text-brand hover:underline self-end">
+							Forgot password?
+						</Link>
 					</div>
 
 					<button type="submit" className="btn-primary w-full">Log in</button>
