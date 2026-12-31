@@ -47,7 +47,7 @@ export default function NewItemPage() {
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		setSaving(true)
+		setSaving(true);
 		setError(null);
 
 		const body: NewItemBody = { title };
@@ -90,11 +90,27 @@ export default function NewItemPage() {
 				return;
 			}
 
+			const createdItem = await response.json();
+
+			if (photo) {
+				const formData = new FormData();
+				formData.append("photo", photo);
+
+				const photoResponse = await fetch(`/items/${createdItem.id}/photo`, {
+					method: "POST",
+					body: formData,
+				});
+
+				if (!photoResponse.ok) {
+					console.error("Photo upload failed:", photoResponse.status);
+				}
+			}
+
 			navigate("/inventory");
 		} catch {
 			setError("Network error");
 		} finally {
-			setSaving(false)
+			setSaving(false);
 		}
 	};
 

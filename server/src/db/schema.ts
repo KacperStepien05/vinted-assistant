@@ -24,6 +24,8 @@ export const items = pgTable("items", {
   soldPrice: integer("sold_price"),
   listedAt: timestamp("listed_at", { withTimezone: true }),
   soldAt: timestamp("sold_at", { withTimezone: true }),
+  photoUrl: text("photo_url"),
+  photoPublicId: text("photo_public_id"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow().$onUpdate(() => new Date())
 });
