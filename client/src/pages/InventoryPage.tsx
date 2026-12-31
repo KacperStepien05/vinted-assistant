@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { thumbnailUrl } from "../photos";
 
 type Item = {
 	id: number;
@@ -8,6 +9,7 @@ type Item = {
 	size: string | null;
 	status: "draft" | "listed" | "sold";
 	listPrice: number | null;
+	photoUrl: string | null;
 };
 
 const tabs = [
@@ -91,11 +93,25 @@ export default function InventoryPage() {
 							to={`/inventory/${item.id}/edit`}
 							className="card flex justify-between items-center gap-4 hover:border-brand transition-colors"
 						>
-							<div className="min-w-0">
-								<p className="font-medium truncate">{item.title}</p>
-								<p className="text-sm text-muted truncate">
-									{item.brand ?? "No brand"} · {item.size ?? "No size"}
-								</p>
+							<div className="flex items-center gap-3 min-w-0">
+								{item.photoUrl ? (
+									<img
+										src={thumbnailUrl(item.photoUrl, 112)}
+										alt=""
+										loading="lazy"
+										className="w-14 h-14 shrink-0 rounded-md object-cover bg-line"
+									/>
+								) : (
+									<div className="w-14 h-14 shrink-0 rounded-md border border-dashed border-line flex items-center justify-center text-xs text-muted">
+										No photo
+									</div>
+								)}
+								<div className="min-w-0">
+									<p className="font-medium truncate">{item.title}</p>
+									<p className="text-sm text-muted truncate">
+										{item.brand ?? "No brand"} · {item.size ?? "No size"}
+									</p>
+								</div>
 							</div>
 							<div className="flex items-center gap-4 shrink-0">
 								<p className="font-medium">

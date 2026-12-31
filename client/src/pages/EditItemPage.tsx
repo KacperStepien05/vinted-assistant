@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { CATEGORY_OPTIONS } from "../categories";
 import SizeSelect from "../components/SizeSelect";
 import { getSizeGroups } from "../sizes";
+import { thumbnailUrl } from "../photos";
 
 type EditItemBody = {
 	title: string;
@@ -33,6 +34,8 @@ export default function EditItemPage() {
 	const [notFound, setNotFound] = useState(false)
 	const [saving, setSaving] = useState(false)
 	const [category, setCategory] = useState("")
+	const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+	const [uploadingPhoto, setUploadingPhoto] = useState(false);
 	const navigate = useNavigate();
 	const { id } = useParams();
 
@@ -58,6 +61,7 @@ export default function EditItemPage() {
 				setStatus(data.status);
 				setInitialStatus(data.status);
 				setCategory(data.category ?? "");
+				setPhotoUrl(data.photoUrl ?? null);
 				if (data.buyPrice !== null) {
 					setBuyPrice(String(data.buyPrice / 100));
 				}
@@ -85,6 +89,43 @@ export default function EditItemPage() {
 		}
 		if(!isInList) {
 			setSize("")
+		}
+	};
+
+	const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+		const file = e.target.files?.[0];
+		if (!file) {
+			return;
+		}
+		setUploadingPhoto(true);
+		setError(null);
+
+		try {
+			const formData = new FormData();
+			formData.append("photo", file);
+
+			const response = await fetch(`/items/${id}/photo`, {
+				method: "POST",
+				body: formData,
+			});
+
+			if (response.status === 401) {
+				navigate("/login");
+				return;
+			}
+
+			const data = await response.json().catch(() => null);
+			if (!response.ok) {
+				setError(data?.error || "Could not upload photo");
+				return;
+			}
+
+			setPhotoUrl(data.photoUrl);
+		} catch {
+			setError("Network error");
+		} finally {
+			setUploadingPhoto(false);
+			e.target.value = "";
 		}
 	};
 
@@ -189,6 +230,34 @@ export default function EditItemPage() {
 	return (
 		<div className="max-w-2xl">
 			<h1 className="text-2xl font-semibold mb-4">Edit item</h1>
+
+			<div className="card mb-4 flex items-center gap-4">
+				{photoUrl ? (
+					<img
+						src={thumbnailUrl(photoUrl, 256)}
+						alt="Item photo"
+						className="w-32 h-32 shrink-0 rounded-md object-cover bg-line"
+					/>
+				) : (
+					<div className="w-32 h-32 shrink-0 rounded-md border-2 border-dashed border-line flex items-center justify-center text-sm text-muted">
+						No photo
+					</div>
+				)}
+				<div>
+					<p className="font-medium mb-1">Photo</p>
+					<p className="text-sm text-muted mb-3">JPG, PNG or WEBP, max 5 MB.</p>
+					<label className={`btn ${uploadingPhoto ? "opacity-60 pointer-events-none" : "cursor-pointer"}`}>
+						{uploadingPhoto ? "Uploading..." : photoUrl ? "Change photo" : "Add photo"}
+						<input
+							type="file"
+							accept="image/jpeg,image/png,image/webp"
+							onChange={handlePhotoUpload}
+							disabled={uploadingPhoto}
+							className="hidden"
+						/>
+					</label>
+				</div>
+			</div>
 
 			<form onSubmit={handleSubmit} className="card flex flex-col gap-4">
 				<div>

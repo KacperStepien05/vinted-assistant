@@ -1,18 +1,11 @@
 import { Router } from "express";
-import multer from "multer";
 import { z } from "zod";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { aiLimiter } from "../middleware/rateLimits.js";
 import { CATEGORIES } from "../categories.js";
+import { upload, allowedTypes } from "../lib/upload.js";
 
 export const aiRouter = Router();
-
-const upload = multer({
-	storage: multer.memoryStorage(),
-	limits: { fileSize: 5 * 1024 * 1024 },
-});
-
-const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
 const aiResultSchema = z.object({
 	title: z.string().min(1),
