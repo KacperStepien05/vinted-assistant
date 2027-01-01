@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { CATEGORY_OPTIONS } from "../categories";
+import { CATEGORY_VALUES, CONDITION_VALUES } from "../categories";
 import SizeSelect from "../components/SizeSelect";
 import { getSizeGroups } from "../sizes";
+import { useTranslation } from "../i18n/useTranslation";
 
 type NewItemBody = {
 	title: string;
@@ -30,6 +31,7 @@ export default function NewItemPage() {
 	const [saving, setSaving] = useState(false);
 	const [category, setCategory] = useState("");
 	const navigate = useNavigate();
+	const { t } = useTranslation();
 
 	const handleCategoryChange = (newCategory: string) => {
 		setCategory(newCategory)
@@ -86,7 +88,7 @@ export default function NewItemPage() {
 			}
 			if (!response.ok) {
 				const data = await response.json().catch(() => null);
-				setError(data?.error || "Something went wrong");
+				setError(data?.error || "common.somethingWrong");
 				return;
 			}
 
@@ -108,7 +110,7 @@ export default function NewItemPage() {
 
 			navigate("/inventory");
 		} catch {
-			setError("Network error");
+			setError("common.networkError");
 		} finally {
 			setSaving(false);
 		}
@@ -149,7 +151,7 @@ export default function NewItemPage() {
 
 			const data = await response.json().catch(() => null);
 			if (!response.ok) {
-				setError(data?.error || "Could not analyze photo");
+				setError(data?.error || "item.analyzeError");
 				return;
 			}
 
@@ -160,7 +162,7 @@ export default function NewItemPage() {
 			setListPrice(String(data.suggestedPrice / 100));
 			handleCategoryChange(data.category);
 		} catch {
-			setError("Network error");
+			setError("common.networkError");
 		} finally {
 			setAnalyzing(false);
 		}
@@ -168,14 +170,14 @@ export default function NewItemPage() {
 
 	return (
 		<div className="max-w-2xl">
-			<h1 className="text-2xl font-semibold mb-4">Add item</h1>
+			<h1 className="text-2xl font-semibold mb-4">{t("item.addTitle")}</h1>
 
 			<div className="card mb-4 flex flex-col sm:flex-row gap-4 items-center">
 				<label className="w-32 h-32 shrink-0 border-2 border-dashed border-line rounded-md flex items-center justify-center cursor-pointer overflow-hidden hover:border-brand">
 					{preview ? (
-						<img src={preview} alt="Preview" className="w-full h-full object-cover" />
+						<img src={preview} alt={t("item.previewAlt")} className="w-full h-full object-cover" />
 					) : (
-						<span className="text-sm text-muted text-center px-2">+ Add photo</span>
+						<span className="text-sm text-muted text-center px-2">{t("item.addPhotoBox")}</span>
 					)}
 					<input
 						type="file"
@@ -185,9 +187,9 @@ export default function NewItemPage() {
 					/>
 				</label>
 				<div>
-					<p className="font-medium mb-1">Fill the form with AI</p>
+					<p className="font-medium mb-1">{t("item.aiTitle")}</p>
 					<p className="text-sm text-muted mb-3">
-						Add a photo and get a title, description and price suggestion.
+						{t("item.aiText")}
 					</p>
 					<button
 						type="button"
@@ -195,24 +197,24 @@ export default function NewItemPage() {
 						disabled={!photo || analyzing}
 						className="btn-primary"
 					>
-						{analyzing ? "Analyzing..." : "Analyze with AI"}
+						{analyzing ? t("item.analyzing") : t("item.analyze")}
 					</button>
 				</div>
 			</div>
 
 			<form onSubmit={handleSubmit} className="card flex flex-col gap-4">
 				<div>
-					<label className="label">Title</label>
+					<label className="label">{t("item.title")}</label>
 					<input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
 				</div>
 
 				<div>
-					<label className="label">Category</label>
+					<label className="label">{t("item.category")}</label>
 					<select className="input" value={category} onChange={(e) => handleCategoryChange(e.target.value)}>
-						<option value="">Select category</option>
-						{CATEGORY_OPTIONS.map((option) => (
-							<option key={option.value} value={option.value}>
-								{option.label}
+						<option value="">{t("item.selectCategory")}</option>
+						{CATEGORY_VALUES.map((value) => (
+							<option key={value} value={value}>
+								{t(`categories.${value}`)}
 							</option>
 						))}
 					</select>
@@ -220,29 +222,29 @@ export default function NewItemPage() {
 
 				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<div>
-						<label className="label">Brand</label>
+						<label className="label">{t("item.brand")}</label>
 						<input className="input" value={brand} onChange={(e) => setBrand(e.target.value)} />
 					</div>
 					<div>
-						<label className="label">Size</label>
+						<label className="label">{t("item.size")}</label>
 						<SizeSelect category={category} value={size} onChange={setSize} />
 					</div>
 				</div>
 
 				<div>
-					<label className="label">Condition</label>
+					<label className="label">{t("item.condition")}</label>
 					<select className="input" value={condition} onChange={(e) => setCondition(e.target.value)}>
-						<option value="">Select condition</option>
-						<option value="new_with_tags">New with tags</option>
-						<option value="new_without_tags">New without tags</option>
-						<option value="very_good">Very good</option>
-						<option value="good">Good</option>
-						<option value="satisfactory">Satisfactory</option>
+						<option value="">{t("item.selectCondition")}</option>
+						{CONDITION_VALUES.map((value) => (
+							<option key={value} value={value}>
+								{t(`conditions.${value}`)}
+							</option>
+						))}
 					</select>
 				</div>
 
 				<div>
-					<label className="label">Description</label>
+					<label className="label">{t("item.description")}</label>
 					<textarea
 						className="input min-h-28 field-sizing-content"
 						value={description}
@@ -252,7 +254,7 @@ export default function NewItemPage() {
 
 				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<div>
-						<label className="label">Buy price (zł)</label>
+						<label className="label">{t("item.buyPrice")}</label>
 						<input
 							className="input"
 							type="number"
@@ -263,7 +265,7 @@ export default function NewItemPage() {
 						/>
 					</div>
 					<div>
-						<label className="label">List price (zł)</label>
+						<label className="label">{t("item.listPrice")}</label>
 						<input
 							className="input"
 							type="number"
@@ -275,11 +277,11 @@ export default function NewItemPage() {
 					</div>
 				</div>
 
-				{error && <p className="text-sm text-red-600">{error}</p>}
+				{error && <p className="text-sm text-red-600">{t(error)}</p>}
 
 				<div className="flex justify-end">
 					<button type="submit" className="btn-primary" disabled={saving}>
-						{saving ? "Saving..." : "Save item"}
+						{saving ? t("item.saving") : t("item.save")}
 					</button>
 				</div>
 			</form>

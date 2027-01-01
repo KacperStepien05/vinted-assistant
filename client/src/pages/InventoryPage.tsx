@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { thumbnailUrl } from "../photos";
+import { useTranslation } from "../i18n/useTranslation";
+import { formatPrice } from "../i18n/format";
 
 type Item = {
 	id: number;
@@ -13,10 +15,10 @@ type Item = {
 };
 
 const tabs = [
-	{ value: "", label: "All" },
-	{ value: "draft", label: "Draft" },
-	{ value: "listed", label: "Listed" },
-	{ value: "sold", label: "Sold" },
+	{ value: "", label: "inventory.all" },
+	{ value: "draft", label: "statuses.draft" },
+	{ value: "listed", label: "statuses.listed" },
+	{ value: "sold", label: "statuses.sold" },
 ];
 
 export default function InventoryPage() {
@@ -25,6 +27,7 @@ export default function InventoryPage() {
 	const [error, setError] = useState<string | null>(null);
 	const [status, setStatus] = useState("");
 	const navigate = useNavigate();
+	const { t, language } = useTranslation();
 
 	useEffect(() => {
 		let ignore = false;
@@ -46,7 +49,7 @@ export default function InventoryPage() {
 					return;
 				}
 				if (!response.ok) {
-					setError("Could not load items");
+					setError("inventory.loadError");
 					return;
 				}
 				const data = await response.json();
@@ -56,7 +59,7 @@ export default function InventoryPage() {
 				setItems(data);
 			} catch {
 				if (!ignore) {
-					setError("Network error");
+					setError("common.networkError");
 				}
 			} finally {
 				if (!ignore) {
@@ -74,14 +77,14 @@ export default function InventoryPage() {
 	let content;
 
 	if (loading) {
-		content = <p className="text-muted">Loading ...</p>;
+		content = <p className="text-muted">{t("common.loading")}</p>;
 	} else if (error) {
-		content = <p className="text-red-600">{error}</p>;
+		content = <p className="text-red-600">{t(error)}</p>;
 	} else if (items.length === 0) {
 		content = (
 			<div className="card text-center py-12">
-				<p className="text-muted mb-4">No items yet</p>
-				<Link to="/inventory/new" className="btn-primary">Add your first item</Link>
+				<p className="text-muted mb-4">{t("inventory.empty")}</p>
+				<Link to="/inventory/new" className="btn-primary">{t("inventory.addFirst")}</Link>
 			</div>
 		);
 	} else {
@@ -102,22 +105,22 @@ export default function InventoryPage() {
 										className="w-14 h-14 shrink-0 rounded-md object-cover bg-line"
 									/>
 								) : (
-									<div className="w-14 h-14 shrink-0 rounded-md border border-dashed border-line flex items-center justify-center text-xs text-muted">
-										No photo
+									<div className="w-14 h-14 shrink-0 rounded-md border border-dashed border-line flex items-center justify-center text-center leading-tight px-1 text-xs text-muted">
+										{t("common.noPhoto")}
 									</div>
 								)}
 								<div className="min-w-0">
 									<p className="font-medium truncate">{item.title}</p>
 									<p className="text-sm text-muted truncate">
-										{item.brand ?? "No brand"} · {item.size ?? "No size"}
+										{item.brand ?? t("common.noBrand")} · {item.size ?? t("common.noSize")}
 									</p>
 								</div>
 							</div>
 							<div className="flex items-center gap-4 shrink-0">
 								<p className="font-medium">
-									{item.listPrice !== null ? `${(item.listPrice / 100).toFixed(2)} zł` : "-"}
+									{item.listPrice !== null ? formatPrice(item.listPrice, language) : "-"}
 								</p>
-								<span className={`badge-${item.status}`}>{item.status}</span>
+								<span className={`badge-${item.status}`}>{t(`statuses.${item.status}`)}</span>
 							</div>
 						</Link>
 					</li>
@@ -128,7 +131,7 @@ export default function InventoryPage() {
 
 	return (
 		<div>
-			<h1 className="text-2xl font-semibold mb-4">Inventory</h1>
+			<h1 className="text-2xl font-semibold mb-4">{t("inventory.title")}</h1>
 
 			<div className="flex gap-1 mb-4 border-b border-line">
 				{tabs.map((tab) => (
@@ -141,7 +144,7 @@ export default function InventoryPage() {
 								: "border-transparent text-muted hover:text-ink"
 						}`}
 					>
-						{tab.label}
+						{t(tab.label)}
 					</button>
 				))}
 			</div>

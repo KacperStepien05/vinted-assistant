@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router";
+import { useTranslation } from "../i18n/useTranslation";
+import LanguageSwitch from "../components/LanguageSwitch";
 
 export default function LoginPage() {
 	const [email, setEmail] = useState("");
@@ -7,6 +9,7 @@ export default function LoginPage() {
 	const [error, setError] = useState<string | null>(null);
 	const [searchParams] = useSearchParams();
 	const navigate = useNavigate();
+	const { t } = useTranslation();
 	
 	const resetDone = searchParams.get("reset") === "success";
 
@@ -23,9 +26,9 @@ export default function LoginPage() {
 				navigate("/dashboard");
 				return;
 			}
-			setError(data?.error ?? "Login failed");
+			setError(data?.error ?? "login.failed");
 		} catch {
-			setError("Can't reach the server, check your connection");
+			setError("common.serverUnreachable");
 		}
 	}
 
@@ -41,39 +44,42 @@ export default function LoginPage() {
                 navigate("/dashboard");
                 return;
             }
-            setError("Demo account is not available");
+            setError("login.demoUnavailable");
         } catch {
-            setError("Can't reach the server, check your connection");
+            setError("common.serverUnreachable");
         }
     }
 
 	return (
-		<div className="min-h-screen flex items-center justify-center p-6">
+		<div className="relative min-h-screen flex items-center justify-center p-6">
+			<div className="absolute top-4 right-4">
+				<LanguageSwitch />
+			</div>
 			<div className="w-full max-w-sm">
-				<p className="text-center text-xl font-semibold text-brand mb-6">Vinted Assistant</p>
+				<p className="text-center text-xl font-semibold text-brand mb-6">{t("common.appName")}</p>
 
 				<form onSubmit={handleSubmit} className="card flex flex-col gap-4 p-6">
-					<h1 className="text-lg font-semibold">Log in</h1>
+					<h1 className="text-lg font-semibold">{t("login.title")}</h1>
                     <button type="button" onClick={handleDemo} className="btn w-full">
-                        Try the demo
+                        {t("login.demo")}
                     </button>
-					{resetDone && <p className="text-sm text-green-700">Password changed. You can log in now.</p>}
-					{error && <p className="text-sm text-red-600">{error}</p>}
+					{resetDone && <p className="text-sm text-green-700">{t("login.resetDone")}</p>}
+					{error && <p className="text-sm text-red-600">{t(error)}</p>}
 
 					<div>
-						<label className="label">Email</label>
+						<label className="label">{t("common.email")}</label>
 						<input
 							className="input"
 							type="email"
 							value={email}
-							placeholder="you@mail.com"
+							placeholder={t("common.emailPlaceholder")}
 							onChange={(e) => setEmail(e.target.value)}
 							required
 						/>
 					</div>
 
 					<div>
-						<label className="label">Password</label>
+						<label className="label">{t("common.password")}</label>
 						<input
 							className="input"
 							type="password"
@@ -83,16 +89,16 @@ export default function LoginPage() {
 							required
 						/>
 						<Link to="/forgot-password" className="text-sm text-brand hover:underline self-end">
-							Forgot password?
+							{t("login.forgot")}
 						</Link>
 					</div>
 
-					<button type="submit" className="btn-primary w-full">Log in</button>
+					<button type="submit" className="btn-primary w-full">{t("login.submit")}</button>
 				</form>
 
 				<p className="text-center text-sm text-muted mt-4">
-					No account?{" "}
-					<Link to="/register" className="text-brand hover:underline">Register</Link>
+					{t("login.noAccount")}{" "}
+					<Link to="/register" className="text-brand hover:underline">{t("login.register")}</Link>
 				</p>
 			</div>
 		</div>

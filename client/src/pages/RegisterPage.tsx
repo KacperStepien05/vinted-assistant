@@ -1,11 +1,14 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router";
+import { useTranslation } from "../i18n/useTranslation";
+import LanguageSwitch from "../components/LanguageSwitch";
 
 export default function RegisterPage() {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const navigate = useNavigate();
+	const { t } = useTranslation();
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
@@ -20,53 +23,56 @@ export default function RegisterPage() {
 				navigate("/login");
 				return;
 			}
-			setError(data?.error ?? "Registration failed");
+			setError(data?.error ?? "register.failed");
 		} catch {
-			setError("Can't reach the server, check your connection");
+			setError("common.serverUnreachable");
 		}
 	}
 
 	return (
-		<div className="min-h-screen flex items-center justify-center p-6">
+		<div className="relative min-h-screen flex items-center justify-center p-6">
+			<div className="absolute top-4 right-4">
+				<LanguageSwitch />
+			</div>
 			<div className="w-full max-w-sm">
-				<p className="text-center text-xl font-semibold text-brand mb-6">Vinted Assistant</p>
+				<p className="text-center text-xl font-semibold text-brand mb-6">{t("common.appName")}</p>
 
 				<form onSubmit={handleSubmit} className="card flex flex-col gap-4 p-6">
-					<h1 className="text-lg font-semibold">Create account</h1>
+					<h1 className="text-lg font-semibold">{t("register.title")}</h1>
 
-					{error && <p className="text-sm text-red-600">{error}</p>}
+					{error && <p className="text-sm text-red-600">{t(error)}</p>}
 
 					<div>
-						<label className="label">Email</label>
+						<label className="label">{t("common.email")}</label>
 						<input
 							className="input"
 							type="email"
 							value={email}
-							placeholder="you@mail.com"
+							placeholder={t("common.emailPlaceholder")}
 							onChange={(e) => setEmail(e.target.value)}
 							required
 						/>
 					</div>
 
 					<div>
-						<label className="label">Password</label>
+						<label className="label">{t("common.password")}</label>
 						<input
 							className="input"
 							type="password"
 							value={password}
 							minLength={8}
-							placeholder="At least 8 characters"
+							placeholder={t("common.passwordMin")}
 							onChange={(e) => setPassword(e.target.value)}
 							required
 						/>
 					</div>
 
-					<button type="submit" className="btn-primary w-full">Register</button>
+					<button type="submit" className="btn-primary w-full">{t("register.submit")}</button>
 				</form>
 
 				<p className="text-center text-sm text-muted mt-4">
-					Already have an account?{" "}
-					<Link to="/login" className="text-brand hover:underline">Log in</Link>
+					{t("register.haveAccount")}{" "}
+					<Link to="/login" className="text-brand hover:underline">{t("register.login")}</Link>
 				</p>
 			</div>
 		</div>

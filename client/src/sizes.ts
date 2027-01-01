@@ -1,20 +1,20 @@
 export type SizeGroup = {
-	label: string;
+	label: string; // translation key, e.g. "sizes.clothing"
 	sizes: string[];
 };
 
 const CLOTHING: SizeGroup = {
-	label: "Clothing",
+	label: "sizes.clothing",
 	sizes: ["XS", "S", "M", "L", "XL", "XXL", "XXXL"],
 };
 
 const WAIST: SizeGroup = {
-	label: "Jeans (waist)",
+	label: "sizes.waist",
 	sizes: ["W24", "W25", "W26", "W27", "W28", "W29", "W30", "W31", "W32", "W33", "W34", "W36", "W38", "W40"],
 };
 
 const SHOES: SizeGroup = {
-	label: "Shoes (EU)",
+	label: "sizes.shoes",
 	sizes: [
 		"35", "35.5", "36", "36.5", "37", "37.5", "38", "38.5",
 		"39", "39.5", "40", "40.5", "41", "41.5", "42", "42.5",
@@ -24,7 +24,7 @@ const SHOES: SizeGroup = {
 };
 
 const ONE_SIZE: SizeGroup = {
-	label: "Other",
+	label: "sizes.other",
 	sizes: ["One size"],
 };
 
