@@ -1,20 +1,24 @@
-export const CATEGORY_OPTIONS = [
-	{ value: "tshirts", label: "T-shirts" },
-	{ value: "shirts", label: "Shirts" },
-	{ value: "hoodies", label: "Hoodies & sweatshirts" },
-	{ value: "sweaters", label: "Sweaters" },
-	{ value: "jackets", label: "Jackets & coats" },
-	{ value: "jeans", label: "Jeans" },
-	{ value: "trousers", label: "Trousers" },
-	{ value: "shorts", label: "Shorts" },
-	{ value: "dresses", label: "Dresses" },
-	{ value: "skirts", label: "Skirts" },
-	{ value: "sneakers", label: "Sneakers" },
-	{ value: "shoes", label: "Shoes" },
-	{ value: "boots", label: "Boots" },
-	{ value: "bags", label: "Bags" },
-	{ value: "hats", label: "Hats & caps" },
-	{ value: "accessories", label: "Accessories" },
-	{ value: "sportswear", label: "Sportswear" },
-	{ value: "other", label: "Other" },
+export const CATEGORY_VALUES = [
+	"tshirts",
+	"shirts",
+	"hoodies",
+	"sweaters",
+	"jackets",
+	"jeans",
+	"trousers",
+	"shorts",
+	"dresses",
+	"skirts",
+	"sneakers",
+	"shoes",
+	"boots",
+	"bags",
+	"hats",
+	"accessories",
+	"sportswear",
+	"other",
 ];
+
+export const CONDITION_VALUES = ["new_with_tags", "new_without_tags", "very_good", "good", "satisfactory"];
+
+export const STATUS_VALUES = ["draft", "listed", "sold"];

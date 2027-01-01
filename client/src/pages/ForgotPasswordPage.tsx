@@ -1,16 +1,19 @@
 import React, { useState } from "react";
 import { Link } from "react-router";
+import { useTranslation } from "../i18n/useTranslation";
+import LanguageSwitch from "../components/LanguageSwitch";
 
 export default function ForgotPasswordPage() {
 	const [email, setEmail] = useState("");
-	const [message, setMessage] = useState<string | null>(null);
+	const [sent, setSent] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [sending, setSending] = useState(false);
+	const { t } = useTranslation();
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
 		setError(null);
-		setMessage(null);
+		setSent(false);
 		setSending(true);
 		try {
 			const response = await fetch("/auth/forgot-password", {
@@ -20,54 +23,57 @@ export default function ForgotPasswordPage() {
 			});
 			const data = await response.json().catch(() => null);
 			if (!response.ok) {
-				setError(data?.error ?? "Something went wrong");
+				setError(data?.error ?? "common.somethingWrong");
 				return;
 			}
-			setMessage(data?.message ?? "Check your inbox");
+			setSent(true);
 		} catch {
-			setError("Can't reach the server, check your connection");
+			setError("common.serverUnreachable");
 		} finally {
 			setSending(false);
 		}
 	}
 
 	return (
-		<div className="min-h-screen flex items-center justify-center p-6">
+		<div className="relative min-h-screen flex items-center justify-center p-6">
+			<div className="absolute top-4 right-4">
+				<LanguageSwitch />
+			</div>
 			<div className="w-full max-w-sm">
-				<p className="text-center text-xl font-semibold text-brand mb-6">Vinted Assistant</p>
+				<p className="text-center text-xl font-semibold text-brand mb-6">{t("common.appName")}</p>
 
 				<form onSubmit={handleSubmit} className="card flex flex-col gap-4 p-6">
-					<h1 className="text-lg font-semibold">Forgot password</h1>
+					<h1 className="text-lg font-semibold">{t("forgot.title")}</h1>
 					<p className="text-sm text-muted">
-						Type your email and we'll send you a link to set a new password.
+						{t("forgot.intro")}
 					</p>
 
-					{error && <p className="text-sm text-red-600">{error}</p>}
-					{message && (
+					{error && <p className="text-sm text-red-600">{t(error)}</p>}
+					{sent && (
 						<p className="text-sm text-green-700">
-							{message} Check your spam folder too.
+							{t("forgot.sent")} {t("forgot.spam")}
 						</p>
 					)}
 
 					<div>
-						<label className="label">Email</label>
+						<label className="label">{t("common.email")}</label>
 						<input
 							className="input"
 							type="email"
 							value={email}
-							placeholder="you@mail.com"
+							placeholder={t("common.emailPlaceholder")}
 							onChange={(e) => setEmail(e.target.value)}
 							required
 						/>
 					</div>
 
 					<button type="submit" className="btn-primary w-full" disabled={sending}>
-						{sending ? "Sending..." : "Send reset link"}
+						{sending ? t("forgot.sending") : t("forgot.submit")}
 					</button>
 				</form>
 
 				<p className="text-center text-sm text-muted mt-4">
-					<Link to="/login" className="text-brand hover:underline">Back to login</Link>
+					<Link to="/login" className="text-brand hover:underline">{t("forgot.back")}</Link>
 				</p>
 			</div>
 		</div>

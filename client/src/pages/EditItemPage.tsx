@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router"; 
-import { CATEGORY_OPTIONS } from "../categories";
+import { CATEGORY_VALUES, CONDITION_VALUES, STATUS_VALUES } from "../categories";
 import SizeSelect from "../components/SizeSelect";
 import { getSizeGroups } from "../sizes";
 import { thumbnailUrl } from "../photos";
+import { useTranslation } from "../i18n/useTranslation";
 
 type EditItemBody = {
 	title: string;
@@ -37,6 +38,7 @@ export default function EditItemPage() {
 	const [photoUrl, setPhotoUrl] = useState<string | null>(null);
 	const [uploadingPhoto, setUploadingPhoto] = useState(false);
 	const navigate = useNavigate();
+	const { t } = useTranslation();
 	const { id } = useParams();
 
 	useEffect(() => {
@@ -72,7 +74,7 @@ export default function EditItemPage() {
 					setSoldPrice(String(data.soldPrice / 100));
 				}
 			} catch {
-				setError("Network error");
+				setError("common.networkError");
 			}
 		};
 		loadItem();
@@ -116,13 +118,13 @@ export default function EditItemPage() {
 
 			const data = await response.json().catch(() => null);
 			if (!response.ok) {
-				setError(data?.error || "Could not upload photo");
+				setError(data?.error || "item.uploadError");
 				return;
 			}
 
 			setPhotoUrl(data.photoUrl);
 		} catch {
-			setError("Network error");
+			setError("common.networkError");
 		} finally {
 			setUploadingPhoto(false);
 			e.target.value = "";
@@ -176,13 +178,13 @@ export default function EditItemPage() {
 			}
 			if (!response.ok) {
 				const data = await response.json().catch(() => null);
-				setError(data?.error || "Something went wrong");
+				setError(data?.error || "common.somethingWrong");
 				return;
 			}
 
 			navigate("/inventory");
 		} catch {
-			setError("Network error");
+			setError("common.networkError");
 		} finally {
 			setSaving(false)
 		}
@@ -194,12 +196,12 @@ export default function EditItemPage() {
 			setCopied(label);
 			setTimeout(() => setCopied(null), 2000);
 		} catch {
-			setError("Could not copy");
+			setError("item.copyError");
 		}
 	};
 
 	const handleDelete = async () => {
-		if (!window.confirm("Delete this item?")) {
+		if (!window.confirm(t("item.deleteConfirm"))) {
 			return;
 		}
 		try {
@@ -209,45 +211,45 @@ export default function EditItemPage() {
 				return;
 			}
 			if (!response.ok) {
-				setError("Could not delete item");
+				setError("item.deleteError");
 				return;
 			}
 			navigate("/inventory");
 		} catch {
-			setError("Network error");
+			setError("common.networkError");
 		}
 	};
 
 	if(notFound) {
 		return (
 			<div className="card text-center py-12">
-				<p className="text-muted mb-4">Item not found</p>
-				<Link to="/inventory" className="btn-primary">Back to inventory</Link>
+				<p className="text-muted mb-4">{t("item.notFound")}</p>
+				<Link to="/inventory" className="btn-primary">{t("item.backToInventory")}</Link>
 			</div>
 		)
 	}
 
 	return (
 		<div className="max-w-2xl">
-			<h1 className="text-2xl font-semibold mb-4">Edit item</h1>
+			<h1 className="text-2xl font-semibold mb-4">{t("item.editTitle")}</h1>
 
 			<div className="card mb-4 flex items-center gap-4">
 				{photoUrl ? (
 					<img
 						src={thumbnailUrl(photoUrl, 256)}
-						alt="Item photo"
+						alt={t("item.photoAlt")}
 						className="w-32 h-32 shrink-0 rounded-md object-cover bg-line"
 					/>
 				) : (
-					<div className="w-32 h-32 shrink-0 rounded-md border-2 border-dashed border-line flex items-center justify-center text-sm text-muted">
-						No photo
+					<div className="w-14 h-14 shrink-0 rounded-md border border-dashed border-line flex items-center justify-center text-center leading-tight px-1 text-xs text-muted">
+						{t("common.noPhoto")}
 					</div>
 				)}
-				<div>
-					<p className="font-medium mb-1">Photo</p>
-					<p className="text-sm text-muted mb-3">JPG, PNG or WEBP, max 5 MB.</p>
+			<div>
+					<p className="font-medium mb-1">{t("item.photo")}</p>
+					<p className="text-sm text-muted mb-3">{t("item.photoHint")}</p>
 					<label className={`btn ${uploadingPhoto ? "opacity-60 pointer-events-none" : "cursor-pointer"}`}>
-						{uploadingPhoto ? "Uploading..." : photoUrl ? "Change photo" : "Add photo"}
+						{uploadingPhoto ? t("item.uploading") : photoUrl ? t("item.changePhoto") : t("item.addPhoto")}
 						<input
 							type="file"
 							accept="image/jpeg,image/png,image/webp"
@@ -262,25 +264,25 @@ export default function EditItemPage() {
 			<form onSubmit={handleSubmit} className="card flex flex-col gap-4">
 				<div>
 					<div className="flex justify-between items-center mb-1">
-						<label className="text-sm text-muted">Title</label>
+						<label className="text-sm text-muted">{t("item.title")}</label>
 						<button
 							type="button"
 							onClick={() => handleCopy(title, "title")}
 							className="text-sm text-brand hover:underline cursor-pointer"
 						>
-							{copied === "title" ? "Copied!" : "Copy"}
+							{copied === "title" ? t("common.copied") : t("common.copy")}
 						</button>
 					</div>
 					<input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
 				</div>
 
 				<div>
-					<label className="label">Category</label>
+					<label className="label">{t("item.category")}</label>
 					<select className="input" value={category} onChange={(e) => handleCategoryChange(e.target.value)}>
-						<option value="">Select category</option>
-						{CATEGORY_OPTIONS.map((option) => (
-							<option key={option.value} value={option.value}>
-								{option.label}
+						<option value="">{t("item.selectCategory")}</option>
+						{CATEGORY_VALUES.map((value) => (
+							<option key={value} value={value}>
+								{t(`categories.${value}`)}
 							</option>
 						))}
 					</select>
@@ -288,36 +290,36 @@ export default function EditItemPage() {
 
 				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<div>
-						<label className="label">Brand</label>
+						<label className="label">{t("item.brand")}</label>
 						<input className="input" value={brand} onChange={(e) => setBrand(e.target.value)} />
 					</div>
 					<div>
-						<label className="label">Size</label>
+						<label className="label">{t("item.size")}</label>
 						<SizeSelect category={category} value={size} onChange={setSize} />
 					</div>
 				</div>
 
 				<div>
-					<label className="label">Condition</label>
+					<label className="label">{t("item.condition")}</label>
 					<select className="input" value={condition} onChange={(e) => setCondition(e.target.value)}>
-						<option value="">Select condition</option>
-						<option value="new_with_tags">New with tags</option>
-						<option value="new_without_tags">New without tags</option>
-						<option value="very_good">Very good</option>
-						<option value="good">Good</option>
-						<option value="satisfactory">Satisfactory</option>
+						<option value="">{t("item.selectCondition")}</option>
+						{CONDITION_VALUES.map((value) => (
+							<option key={value} value={value}>
+								{t(`conditions.${value}`)}
+							</option>
+						))}
 					</select>
 				</div>
 
 				<div>
 					<div className="flex justify-between items-center mb-1">
-						<label className="text-sm text-muted">Description</label>
+						<label className="text-sm text-muted">{t("item.description")}</label>
 						<button
 							type="button"
 							onClick={() => handleCopy(description, "description")}
 							className="text-sm text-brand hover:underline cursor-pointer"
 						>
-							{copied === "description" ? "Copied!" : "Copy"}
+							{copied === "description" ? t("common.copied") : t("common.copy")}
 						</button>
 					</div>
 					<textarea
@@ -329,7 +331,7 @@ export default function EditItemPage() {
 
 				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<div>
-						<label className="label">Buy price (zł)</label>
+						<label className="label">{t("item.buyPrice")}</label>
 						<input
 							className="input"
 							type="number"
@@ -340,7 +342,7 @@ export default function EditItemPage() {
 						/>
 					</div>
 					<div>
-						<label className="label">List price (zł)</label>
+						<label className="label">{t("item.listPrice")}</label>
 						<input
 							className="input"
 							type="number"
@@ -354,16 +356,18 @@ export default function EditItemPage() {
 
 				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<div>
-						<label className="label">Status</label>
+						<label className="label">{t("item.status")}</label>
 						<select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
-							<option value="draft">Draft</option>
-							<option value="listed">Listed</option>
-							<option value="sold">Sold</option>
+							{STATUS_VALUES.map((value) => (
+								<option key={value} value={value}>
+									{t(`statuses.${value}`)}
+								</option>
+							))}
 						</select>
 					</div>
 					{status === "sold" && (
 						<div>
-							<label className="label">Sold price (zł)</label>
+							<label className="label">{t("item.soldPrice")}</label>
 							<input
 								className="input"
 								type="number"
@@ -376,17 +380,17 @@ export default function EditItemPage() {
 					)}
 				</div>
 
-				{error && <p className="text-sm text-red-600">{error}</p>}
+				{error && <p className="text-sm text-red-600">{t(error)}</p>}
 
 				<div className="flex gap-2">
 					<button type="button" onClick={handleDelete} className="btn text-red-600 mr-auto">
-						Delete
+						{t("common.delete")}
 					</button>
 					<button type="button" onClick={() => navigate("/inventory")} className="btn">
-						Cancel
+						{t("common.cancel")}
 					</button>
 					<button type="submit" className="btn-primary" disabled={saving}>
-						{saving ? "Saving..." : "Save changes"}
+						{saving ? t("item.saving") : t("item.saveChanges")}
 					</button>
 				</div>
 			</form>

@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { Link, Outlet, useNavigate } from "react-router";
+import { useTranslation } from "../i18n/useTranslation";
+import LanguageSwitch from "./LanguageSwitch";
 
 export default function Layout() { 
 	const [menuOpen, setMenuOpen] = useState(false);
 	const navigate = useNavigate();
+	const { t } = useTranslation();
 
 	const handleLogout = async () => {
 		setMenuOpen(false);
@@ -18,23 +21,24 @@ export default function Layout() {
 			<nav className="bg-white border-b border-line">
 				<div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-6 text-sm">
 					<Link to="/dashboard" className="font-semibold text-brand text-base">
-						Vinted Assistant
+						{t("common.appName")}
 					</Link>
 
 					<div className="hidden sm:flex items-center gap-6">
-						<Link to="/dashboard" className="text-muted hover:text-ink">Dashboard</Link>
-						<Link to="/inventory" className="text-muted hover:text-ink">Inventory</Link>
+						<Link to="/dashboard" className="text-muted hover:text-ink">{t("nav.dashboard")}</Link>
+						<Link to="/inventory" className="text-muted hover:text-ink">{t("nav.inventory")}</Link>
 					</div>
 
 					<div className="hidden sm:flex items-center gap-2 ml-auto">
-						<Link to="/inventory/new" className="btn-primary whitespace-nowrap">+ Add item</Link>
-						<button onClick={handleLogout} className="btn">Logout</button>
+						<LanguageSwitch />
+						<Link to="/inventory/new" className="btn-primary whitespace-nowrap">{t("nav.addItem")}</Link>
+						<button onClick={handleLogout} className="btn">{t("nav.logout")}</button>
 					</div>
 
 					<button
 						onClick={() => setMenuOpen(!menuOpen)}
 						className="sm:hidden ml-auto p-2 text-ink cursor-pointer"
-						aria-label="Menu"
+						aria-label={t("nav.menu")}
 						aria-expanded={menuOpen}
 					>
 						{menuOpen ? (
@@ -51,14 +55,19 @@ export default function Layout() {
 
 				{menuOpen && (
 					<div className="sm:hidden border-t border-line px-4 py-3 flex flex-col gap-1 text-sm">
-						<Link to="/dashboard" onClick={closeMenu} className="py-2 text-ink">Dashboard</Link>
-						<Link to="/inventory" onClick={closeMenu} className="py-2 text-ink">Inventory</Link>
+						<Link to="/dashboard" onClick={closeMenu} className="py-2 text-ink">{t("nav.dashboard")}</Link>
+						<Link to="/inventory" onClick={closeMenu} className="py-2 text-ink">{t("nav.inventory")}</Link>
+
+						<div className="flex items-center justify-between py-2">
+							<span className="text-muted">{t("nav.language")}</span>
+							<LanguageSwitch />
+						</div>
 
 						<div className="flex flex-col gap-2 mt-2">
 							<Link to="/inventory/new" onClick={closeMenu} className="btn-primary text-center">
-								+ Add item
+								{t("nav.addItem")}
 							</Link>
-							<button onClick={handleLogout} className="btn w-full">Logout</button>
+							<button onClick={handleLogout} className="btn w-full">{t("nav.logout")}</button>
 						</div>
 					</div>
 				)}

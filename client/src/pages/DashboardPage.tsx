@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import { useTranslation } from "../i18n/useTranslation";
+import { formatPrice } from "../i18n/format";
 
 type Stats = {
 	draftCount: number;
@@ -10,14 +12,11 @@ type Stats = {
 	stockValue: number;
 };
 
-function formatPrice(grosze: number) {
-	return `${(grosze / 100).toFixed(2)} zł`;
-}
-
 export default function DashboardPage() {
 	const [stats, setStats] = useState<Stats | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const navigate = useNavigate();
+	const { t, language } = useTranslation();
 
 	useEffect(() => {
 		const loadStats = async () => {
@@ -28,61 +27,61 @@ export default function DashboardPage() {
 					return;
 				}
 				if (!response.ok) {
-					setError("Could not load stats");
+					setError("dashboard.loadError");
 					return;
 				}
 				const data = await response.json();
 				setStats(data);
 			} catch {
-				setError("Network error");
+				setError("common.networkError");
 			}
 		};
 		loadStats();
 	}, [navigate]);
 
 	if (error) {
-		return <p className="text-red-600">{error}</p>;
+		return <p className="text-red-600">{t(error)}</p>;
 	}
 
 	if (!stats) {
-		return <p className="text-muted">Loading ...</p>;
+		return <p className="text-muted">{t("common.loading")}</p>;
 	}
 
 	return (
 		<div>
-			<h1 className="text-2xl font-semibold mb-4">Dashboard</h1>
+			<h1 className="text-2xl font-semibold mb-4">{t("dashboard.title")}</h1>
 
-			<p className="text-sm text-muted mb-2">Items</p>
+			<p className="text-sm text-muted mb-2">{t("dashboard.items")}</p>
 			<div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
 				<div className="card">
-					<p className="text-sm text-muted">Draft</p>
+					<p className="text-sm text-muted">{t("statuses.draft")}</p>
 					<p className="text-2xl font-semibold">{stats.draftCount}</p>
 				</div>
 				<div className="card">
-					<p className="text-sm text-muted">Listed</p>
+					<p className="text-sm text-muted">{t("statuses.listed")}</p>
 					<p className="text-2xl font-semibold text-brand">{stats.listedCount}</p>
 				</div>
 				<div className="card">
-					<p className="text-sm text-muted">Sold</p>
+					<p className="text-sm text-muted">{t("statuses.sold")}</p>
 					<p className="text-2xl font-semibold text-green-700">{stats.soldCount}</p>
 				</div>
 			</div>
 
-			<p className="text-sm text-muted mb-2">Money</p>
+			<p className="text-sm text-muted mb-2">{t("dashboard.money")}</p>
 			<div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
 				<div className="card">
-					<p className="text-sm text-muted">Revenue</p>
-					<p className="text-2xl font-semibold">{formatPrice(stats.revenue)}</p>
+					<p className="text-sm text-muted">{t("dashboard.revenue")}</p>
+					<p className="text-2xl font-semibold">{formatPrice(stats.revenue, language)}</p>
 				</div>
 				<div className="card">
-					<p className="text-sm text-muted">Profit</p>
+					<p className="text-sm text-muted">{t("dashboard.profit")}</p>
 					<p className={`text-2xl font-semibold ${stats.profit < 0 ? "text-red-600" : "text-green-700"}`}>
-						{formatPrice(stats.profit)}
+						{formatPrice(stats.profit, language)}
 					</p>
 				</div>
 				<div className="card">
-					<p className="text-sm text-muted">Stock value</p>
-					<p className="text-2xl font-semibold">{formatPrice(stats.stockValue)}</p>
+					<p className="text-sm text-muted">{t("dashboard.stockValue")}</p>
+					<p className="text-2xl font-semibold">{formatPrice(stats.stockValue, language)}</p>
 				</div>
 			</div>
 		</div>
