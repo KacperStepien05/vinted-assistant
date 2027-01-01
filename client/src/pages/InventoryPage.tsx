@@ -93,7 +93,7 @@ export default function InventoryPage() {
 				{items.map((item) => (
 					<li key={item.id}>
 						<Link
-							to={`/inventory/${item.id}/edit`}
+							to={`/inventory/${item.id}`}
 							className="card flex justify-between items-center gap-4 hover:border-brand transition-colors"
 						>
 							<div className="flex items-center gap-3 min-w-0">

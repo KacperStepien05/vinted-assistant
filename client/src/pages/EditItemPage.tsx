@@ -182,7 +182,7 @@ export default function EditItemPage() {
 				return;
 			}
 
-			navigate("/inventory");
+			navigate(`/inventory/${id}`);
 		} catch {
 			setError("common.networkError");
 		} finally {
@@ -386,7 +386,7 @@ export default function EditItemPage() {
 					<button type="button" onClick={handleDelete} className="btn text-red-600 mr-auto">
 						{t("common.delete")}
 					</button>
-					<button type="button" onClick={() => navigate("/inventory")} className="btn">
+					<button type="button" onClick={() => navigate(`/inventory/${id}`)} className="btn">
 						{t("common.cancel")}
 					</button>
 					<button type="submit" className="btn-primary" disabled={saving}>

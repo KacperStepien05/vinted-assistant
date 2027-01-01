@@ -9,6 +9,7 @@ import Layout from "./components/Layout";
 import NotFoundPage from "./pages/NotFoundPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import ItemDetailsPage from "./pages/ItemDetailsPage";
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/inventory" element={<InventoryPage />} />
         <Route path="/inventory/new" element={<NewItemPage />} />
+        <Route path="/inventory/:id" element={<ItemDetailsPage />} />
         <Route path="/inventory/:id/edit" element={<EditItemPage />} />
         <Route path="*" element={<NotFoundPage/>} />
       </Route>
