@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router";
 import { useTranslation } from "../i18n/useTranslation";
 import LanguageSwitch from "../components/LanguageSwitch";
+import { loginAsDemo } from "../lib/demo";
 
 export default function LoginPage() {
 	const [email, setEmail] = useState("");
@@ -35,12 +36,8 @@ export default function LoginPage() {
     async function handleDemo() {
         setError(null);
         try {
-            const response = await fetch("/auth/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: "demo@vinted-assistant.app", password: "demo1234" }),
-            });
-            if (response.ok) {
+            const ok = await loginAsDemo();
+            if (ok) {
                 navigate("/dashboard");
                 return;
             }
