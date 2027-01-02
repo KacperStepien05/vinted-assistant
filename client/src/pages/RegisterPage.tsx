@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { useTranslation } from "../i18n/useTranslation";
 import LanguageSwitch from "../components/LanguageSwitch";
+import ThemeToggle from "../components/ThemeToggle";
 
 export default function RegisterPage() {
 	const [email, setEmail] = useState("");
@@ -31,7 +32,8 @@ export default function RegisterPage() {
 
 	return (
 		<div className="relative min-h-screen flex items-center justify-center p-6">
-			<div className="absolute top-4 right-4">
+			<div className="absolute top-4 right-4 flex items-center gap-2">
+				<ThemeToggle />
 				<LanguageSwitch />
 			</div>
 			<div className="w-full max-w-sm">
@@ -40,7 +42,7 @@ export default function RegisterPage() {
 				<form onSubmit={handleSubmit} className="card flex flex-col gap-4 p-6">
 					<h1 className="text-lg font-semibold">{t("register.title")}</h1>
 
-					{error && <p className="text-sm text-red-600">{t(error)}</p>}
+					{error && <p className="text-sm text-danger">{t(error)}</p>}
 
 					<div>
 						<label className="label">{t("common.email")}</label>

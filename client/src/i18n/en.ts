@@ -71,6 +71,10 @@ export const en = {
 		profit: "Profit",
 		stockValue: "Stock value",
 		loadError: "Could not load stats",
+		subtitle: "Here's how your reselling is going",
+		recentTitle: "Recently added",
+		seeAll: "See all",
+		recentEmpty: "No items yet. Add your first one!",
 	},
 	inventory: {
 		title: "Inventory",
@@ -174,6 +178,10 @@ export const en = {
 		ctaTitle: "Ready to try it?",
 		ctaText: "Open the demo account, with no sign-up needed.",
 		copyright: "© 2027 Vinted Assistant",
+	},
+	theme: {
+		toDark: "Switch to dark mode",
+		toLight: "Switch to light mode",
 	},
 	statuses: {
 		draft: "Draft",

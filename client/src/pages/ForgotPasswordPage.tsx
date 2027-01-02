@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "../i18n/useTranslation";
 import LanguageSwitch from "../components/LanguageSwitch";
+import ThemeToggle from "../components/ThemeToggle";
 
 export default function ForgotPasswordPage() {
 	const [email, setEmail] = useState("");
@@ -36,7 +37,8 @@ export default function ForgotPasswordPage() {
 
 	return (
 		<div className="relative min-h-screen flex items-center justify-center p-6">
-			<div className="absolute top-4 right-4">
+			<div className="absolute top-4 right-4 flex items-center gap-2">
+				<ThemeToggle />
 				<LanguageSwitch />
 			</div>
 			<div className="w-full max-w-sm">
@@ -48,9 +50,9 @@ export default function ForgotPasswordPage() {
 						{t("forgot.intro")}
 					</p>
 
-					{error && <p className="text-sm text-red-600">{t(error)}</p>}
+					{error && <p className="text-sm text-danger">{t(error)}</p>}
 					{sent && (
-						<p className="text-sm text-green-700">
+						<p className="text-sm text-success">
 							{t("forgot.sent")} {t("forgot.spam")}
 						</p>
 					)}

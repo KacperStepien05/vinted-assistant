@@ -277,7 +277,7 @@ export default function NewItemPage() {
 					</div>
 				</div>
 
-				{error && <p className="text-sm text-red-600">{t(error)}</p>}
+				{error && <p className="text-sm text-danger">{t(error)}</p>}
 
 				<div className="flex justify-end">
 					<button type="submit" className="btn-primary" disabled={saving}>

@@ -189,7 +189,7 @@ export default function ItemDetailsPage() {
 	}
 
 	if (!item) {
-		return error ? <p className="text-red-600">{t(error)}</p> : <p className="text-muted">{t("common.loading")}</p>;
+		return error ? <p className="text-danger">{t(error)}</p> : <p className="text-muted">{t("common.loading")}</p>;
 	}
 
 	const profit = getProfit(item);
@@ -255,7 +255,7 @@ export default function ItemDetailsPage() {
 						</p>
 						<p
 							className={`text-xl font-semibold ${
-								profit === null ? "text-muted" : profit.value < 0 ? "text-red-600" : "text-green-700"
+								profit === null ? "text-muted" : profit.value < 0 ? "text-danger" : "text-success"
 							}`}
 						>
 							{profit === null ? "-" : `${profit.value > 0 ? "+" : ""}${formatPrice(profit.value, language)}`}
@@ -306,7 +306,7 @@ export default function ItemDetailsPage() {
 				<p className="text-sm whitespace-pre-line">{item.description || t("details.noDescription")}</p>
 			</div>
 
-			{error && <p className="text-sm text-red-600 mt-4">{t(error)}</p>}
+			{error && <p className="text-sm text-danger mt-4">{t(error)}</p>}
 
 			{showSoldInput && (
 				<div className="card mt-4 flex flex-col sm:flex-row sm:items-end gap-3">
@@ -354,7 +354,7 @@ export default function ItemDetailsPage() {
 				<button type="button" onClick={() => handleCopy(item.title, "title")} className="btn">
 					{copied === "title" ? t("common.copied") : t("details.copyTitle")}
 				</button>
-				<button type="button" onClick={handleDelete} className="btn text-red-600 sm:ml-auto">
+				<button type="button" onClick={handleDelete} className="btn text-danger sm:ml-auto">
 					{t("common.delete")}
 				</button>
 			</div>

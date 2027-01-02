@@ -15,7 +15,7 @@ export default function LanguageSwitch() {
 					onClick={() => setLanguage(lang)}
 					aria-pressed={language === lang}
 					className={`px-2 py-1 cursor-pointer uppercase ${
-						language === lang ? "bg-brand text-white" : "bg-white text-muted hover:text-ink"
+						language === lang ? "bg-brand text-on-brand" : "bg-surface text-muted hover:text-ink"
 					}`}
 				>
 					{lang}

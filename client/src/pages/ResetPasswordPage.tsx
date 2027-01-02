@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "../i18n/useTranslation";
 import LanguageSwitch from "../components/LanguageSwitch";
+import ThemeToggle from "../components/ThemeToggle";
 
 export default function ResetPasswordPage() {
 	const [searchParams] = useSearchParams();
@@ -55,7 +56,8 @@ export default function ResetPasswordPage() {
 
 	return (
 		<div className="relative min-h-screen flex items-center justify-center p-6">
-			<div className="absolute top-4 right-4">
+			<div className="absolute top-4 right-4 flex items-center gap-2">
+				<ThemeToggle />
 				<LanguageSwitch />
 			</div>
 			<div className="w-full max-w-sm">
@@ -64,7 +66,7 @@ export default function ResetPasswordPage() {
 				<form onSubmit={handleSubmit} className="card flex flex-col gap-4 p-6">
 					<h1 className="text-lg font-semibold">{t("reset.title")}</h1>
 
-					{error && <p className="text-sm text-red-600">{t(error)}</p>}
+					{error && <p className="text-sm text-danger">{t(error)}</p>}
 
 					<div>
 						<label className="label">{t("reset.newPassword")}</label>
