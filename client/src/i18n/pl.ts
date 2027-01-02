@@ -73,6 +73,10 @@ export const pl: Translations = {
 		profit: "Zysk",
 		stockValue: "Wartość magazynu",
 		loadError: "Nie udało się wczytać statystyk",
+		subtitle: "Tak idzie Twój reselling",
+		recentTitle: "Ostatnio dodane",
+		seeAll: "Zobacz wszystkie",
+		recentEmpty: "Nie masz jeszcze przedmiotów. Dodaj pierwszy!",
 	},
 	inventory: {
 		title: "Magazyn",
@@ -176,6 +180,10 @@ export const pl: Translations = {
 		ctaTitle: "Gotowy, żeby spróbować?",
 		ctaText: "Otwórz konto demo, bez rejestracji.",
 		copyright: "© 2027 Vinted Assistant",
+	},
+	theme: {
+		toDark: "Włącz tryb ciemny",
+		toLight: "Włącz tryb jasny",
 	},
 	statuses: {
 		draft: "Szkic",

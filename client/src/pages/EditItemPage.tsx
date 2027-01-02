@@ -380,10 +380,10 @@ export default function EditItemPage() {
 					)}
 				</div>
 
-				{error && <p className="text-sm text-red-600">{t(error)}</p>}
+				{error && <p className="text-sm text-danger">{t(error)}</p>}
 
 				<div className="flex gap-2">
-					<button type="button" onClick={handleDelete} className="btn text-red-600 mr-auto">
+					<button type="button" onClick={handleDelete} className="btn text-danger mr-auto">
 						{t("common.delete")}
 					</button>
 					<button type="button" onClick={() => navigate(`/inventory/${id}`)} className="btn">

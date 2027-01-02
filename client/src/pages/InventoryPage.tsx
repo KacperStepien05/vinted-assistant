@@ -79,7 +79,7 @@ export default function InventoryPage() {
 	if (loading) {
 		content = <p className="text-muted">{t("common.loading")}</p>;
 	} else if (error) {
-		content = <p className="text-red-600">{t(error)}</p>;
+		content = <p className="text-danger">{t(error)}</p>;
 	} else if (items.length === 0) {
 		content = (
 			<div className="card text-center py-12">

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
 	--color-brand: #09757e;
 	--color-brand-dark: #065b62;
@@ -8,7 +10,29 @@
 	--color-muted: #6b7680;
 	--color-line: #e6e9eb;
 	--color-page: #f6f7f7;
+	--color-surface: #ffffff;
+	--color-on-brand: #ffffff;
+	--color-success: #15803d;
+	--color-success-light: #f0fdf4;
+	--color-danger: #dc2626;
 	--font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Dark theme: the same token names, different values. Everything using bg-page, text-ink etc. switches automatically. */
+.dark {
+	--color-brand: #2fb3bd;
+	--color-brand-dark: #5cc8d0;
+	--color-brand-light: #12363a;
+	--color-ink: #e6e9eb;
+	--color-muted: #97a3ad;
+	--color-line: #2a3338;
+	--color-page: #0f1417;
+	--color-surface: #171d21;
+	--color-on-brand: #0b1215;
+	--color-success: #4ade80;
+	--color-success-light: #10291a;
+	--color-danger: #f87171;
+	color-scheme: dark;
 }
 
 @layer base {
@@ -19,19 +43,19 @@
 
 @layer components {
 	.input {
-		@apply w-full border border-line rounded-md px-3 py-2 bg-white text-ink placeholder:text-muted focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand;
+		@apply w-full border border-line rounded-md px-3 py-2 bg-surface text-ink placeholder:text-muted focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand;
 	}
 	.label {
 		@apply block text-sm text-muted mb-1;
 	}
 	.btn {
-		@apply px-4 py-2 rounded-md text-sm font-medium border border-line bg-white text-ink hover:bg-page disabled:opacity-50 cursor-pointer;
+		@apply px-4 py-2 rounded-md text-sm font-medium border border-line bg-surface text-ink hover:bg-page disabled:opacity-50 cursor-pointer;
 	}
 	.btn-primary {
-		@apply px-4 py-2 rounded-md text-sm font-medium bg-brand text-white hover:bg-brand-dark disabled:opacity-50 cursor-pointer;
+		@apply px-4 py-2 rounded-md text-sm font-medium bg-brand text-on-brand hover:bg-brand-dark disabled:opacity-50 cursor-pointer;
 	}
 	.card {
-		@apply bg-white border border-line rounded-md p-4;
+		@apply bg-surface border border-line rounded-md p-4;
 	}
 	.badge-draft {
 		@apply text-xs px-2 py-0.5 rounded-full font-medium bg-page text-muted;
@@ -40,6 +64,6 @@
 		@apply text-xs px-2 py-0.5 rounded-full font-medium bg-brand-light text-brand;
 	}
 	.badge-sold {
-		@apply text-xs px-2 py-0.5 rounded-full font-medium bg-green-50 text-green-700;
+		@apply text-xs px-2 py-0.5 rounded-full font-medium bg-success-light text-success;
 	}
 }

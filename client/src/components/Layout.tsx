@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Outlet, useNavigate } from "react-router";
 import { useTranslation } from "../i18n/useTranslation";
 import LanguageSwitch from "./LanguageSwitch";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Layout() { 
 	const [menuOpen, setMenuOpen] = useState(false);
@@ -18,7 +19,7 @@ export default function Layout() {
 
 	return (
 		<div className="min-h-screen">
-			<nav className="bg-white border-b border-line">
+			<nav className="bg-surface border-b border-line">
 				<div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-6 text-sm">
 					<Link to="/dashboard" className="font-semibold text-brand text-base">
 						{t("common.appName")}
@@ -30,6 +31,7 @@ export default function Layout() {
 					</div>
 
 					<div className="hidden sm:flex items-center gap-2 ml-auto">
+						<ThemeToggle />
 						<LanguageSwitch />
 						<Link to="/inventory/new" className="btn-primary whitespace-nowrap">{t("nav.addItem")}</Link>
 						<button onClick={handleLogout} className="btn">{t("nav.logout")}</button>
@@ -60,7 +62,10 @@ export default function Layout() {
 
 						<div className="flex items-center justify-between py-2">
 							<span className="text-muted">{t("nav.language")}</span>
-							<LanguageSwitch />
+							<div className="flex items-center gap-2">
+								<ThemeToggle />
+								<LanguageSwitch />
+							</div>
 						</div>
 
 						<div className="flex flex-col gap-2 mt-2">

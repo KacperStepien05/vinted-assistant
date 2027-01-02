@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { useTranslation } from "../i18n/useTranslation";
 import LanguageSwitch from "../components/LanguageSwitch";
 import { loginAsDemo } from "../lib/demo";
+import ThemeToggle from "../components/ThemeToggle";
 
 // MAKE A GIF 
 const PREVIEW_SRC = "/landing-preview.gif";
@@ -95,6 +96,7 @@ export default function LandingPage() {
 			<header className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
 				<span className="font-semibold text-brand text-lg">{t("common.appName")}</span>
 				<div className="ml-auto flex items-center gap-3">
+					<ThemeToggle />
 					<LanguageSwitch />
 					<Link to="/login" className="text-sm text-muted hover:text-ink">
 						{t("landing.login")}
@@ -114,10 +116,10 @@ export default function LandingPage() {
 							</Link>
 						</div>
 						<p className="mt-3 text-sm text-muted">{t("landing.noSignup")}</p>
-						{error && <p className="mt-3 text-sm text-red-600">{t(error)}</p>}
+						{error && <p className="mt-3 text-sm text-danger">{t(error)}</p>}
 					</div>
 
-					<div className="rounded-xl border border-line bg-white shadow-sm overflow-hidden">
+					<div className="rounded-xl border border-line bg-surface shadow-sm overflow-hidden">
 						{previewFailed ? (
 							<div className="aspect-[4/3] flex items-center justify-center bg-brand-light text-brand text-sm">
 								{t("landing.previewSoon")}
@@ -133,7 +135,7 @@ export default function LandingPage() {
 					</div>
 				</section>
 
-				<section className="bg-white border-y border-line">
+				<section className="bg-surface border-y border-line">
 					<div className="max-w-5xl mx-auto px-4 sm:px-6 py-14">
 						<h2 className="text-2xl font-semibold text-center">{t("landing.featuresTitle")}</h2>
 						<div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -155,7 +157,7 @@ export default function LandingPage() {
 					<ol className="mt-8 grid gap-6 sm:grid-cols-3">
 						{STEPS.map((step, index) => (
 							<li key={step.title} className="text-center">
-								<span className="mx-auto w-10 h-10 rounded-full bg-brand text-white font-semibold flex items-center justify-center">
+								<span className="mx-auto w-10 h-10 rounded-full bg-brand text-on-brand font-semibold flex items-center justify-center">
 									{index + 1}
 								</span>
 								<h3 className="mt-3 font-semibold">{t(step.title)}</h3>
